@@ -1,0 +1,29 @@
+{
+ "cue": "total",
+ "model": "google/lyria-3-clip-preview",
+ "prompt": "Key: D major. Tempo: 120 BPM. A triumphant chiptune victory fanfare for a hacker horror-comic game: the hack worked. 120 BPM, D major, 4/4. Instrumental only, no vocals, no spoken words, no samples of existing songs. Lo-fi and a little dirty, like a photocopied punk zine: dusty sampled drum breaks, detuned 8-bit square-wave and pulse-wave leads, a round sub bass, tape wobble and vinyl crackle, and dial-up modem chirps, floppy-drive clicks and static bursts used as percussion. It opens with a four-bar 8-bit fanfare - a bright rising square-wave arpeggio, a crash and a proud heroic melody - and then, from the fifth bar, a happy bouncing breakbeat groove over D - Bm - G - A with the fanfare melody repeating on a chip lead. Joyful and rewarding, not harsh. Structure: [Fanfare, 4 bars] -> [Victory groove, steady and repeating until the end]. No breakdown, no ending, no fade-out.",
+ "text": "<instrumental>",
+ "usage": {
+  "prompt_tokens": 222,
+  "completion_tokens": 4,
+  "total_tokens": 226,
+  "cost": 0.04,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.04,
+   "upstream_inference_prompt_cost": 0,
+   "upstream_inference_completions_cost": 0.04
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 0,
+   "image_tokens": 0,
+   "audio_tokens": 4
+  }
+ }
+}

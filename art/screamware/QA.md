@@ -50,4 +50,20 @@ Cut into single stickers by `tools/screamware/cut_stickers.py` -> `art/screamwar
 | r2_bg_wall_cyan | OUTBREAK scene, 4K | 5 | 5 | 5 | 5 | 5 | 25 | pass |
 | r2_bg_lair | ZERO DAY scene, 4K | 5 | 5 | 5 | 5 | 5 | 25 | pass |
 
-Round 3 is kept for what the rigs and the game show up (hidden areas under moving parts, UI lettering).
+## Round 3 (2026-11-30, $0.28, 3 calls) - the page's lettering and cards, and what the rigs showed up
+
+| piece | how | verdict |
+|---|---|---|
+| r3_titles (3072x2048): BIG / MEGA / EPIC / TOTAL WIN comic shout lettering | generated, cut by `front_type.py` | pass - each tier its own colour and burst; read in the game at 1600x900 |
+| r3_modes (3072x2048): the five mode logos (OVERCLOCK, DATA DUMP, OUTBREAK, MELTDOWN, ZERO DAY) | generated | pass |
+| r3_outbreak (1536x1024): the OUTBREAK logo again | generated | redone alone by the page pass (why the first was set aside was not written down) |
+| numerals, the ransom-note alphabet, jackpot windows, feature cards, board backing, Bonus Buy cards | drawn in code (`zinekit.py`, `front_ui.py`, `front_type.py`) from the picked art | pass - no model call spent |
+| hidden areas under moving parts (scythe pole over the cloak, jar mouth under the lid, ghost under its hearts) | painted in by `split.py` (inpaint only where art stands on both sides; flat paper or ink where that reads truer) | pass at board size; no model call needed |
+
+What the rigs showed up and how it was fixed, clip by clip, is in the notes of `tools/screamware/blender/`:
+a ghost scythe (the pole's colour key also dropped the blade's thick outline), eye stalks that folded over (spring
+too loose), idles that did not start on the rest pose, bursts cut by the clip's box, an exit flash that filled the
+cell white. Every clip now passes `pack_sym.py`'s checks (rest pose at both ends, nothing on the box's edge).
+
+Still open for a later round: the Watcher is six stills swapped by the page, not a Blender clip; lobby covers and
+tiles; a listen through the new sounds.

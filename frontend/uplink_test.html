@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload beam test</title>
+<style>
+  /* SCREAMWARE: the Upload Tower's beam on its own (frontend/uplink.js) - the phases index.html's pumpShow puts it
+     through, on its clock. Not part of the game. ?mobile=1 shows the phone version (no glow, a scaleY fall). */
+  html, body { margin: 0; height: 100%; background: #0B0B0D; color: #F4F1E8; font: 14px "Courier New", monospace; }
+  .bar { padding: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 700; padding: 6px 12px; border: 2px solid #F4F1E8; background: #0B0B0D; color: #F4F1E8; cursor: pointer; }
+  .row { display: flex; gap: 60px; padding: 20px 40px; align-items: flex-start; }
+  .col { position: relative; width: 130px; height: 600px; background: repeating-linear-gradient(0deg, #1c1c20 0 118px, #0B0B0D 118px 120px); }
+  .col.small { width: 60px; height: 280px; background-size: auto 56px; }
+  .uplink { inset: 0; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button data-x="2" data-c="#1FC8FF">x2</button><button data-x="16" data-c="#B8FF1F">x16</button><button data-x="64" data-c="#FF2E93">x64</button>
+  <button data-x="MAX" data-c="#FFE312">MAX</button><button id="reset">reset</button><button id="label">figure on / off</button>
+</div>
+<div class="row">
+  <div class="col" id="a"></div>
+  <div class="col small" id="b"></div>
+  <div class="col" id="c"></div>
+</div>
+<script>
+  if (/[?&]mobile=1/.test(location.search)) document.documentElement.classList.add("mob");
+</script>
+<script src="uplink.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  let withLabel = false, timers = [];
+  const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+  function fresh() {
+    timers.forEach(clearTimeout); timers = [];
+    for (const id of ["a", "b", "c"]) $(id).innerHTML = "";
+    const still = document.createElement("div");
+    still.className = "uplink still"; still.innerHTML = Uplink.svg();
+    $("c").appendChild(still);
+  }
+  function fire(x, colour) {
+    fresh();
+    for (const id of ["a", "b"]) {
+      const host = $(id), el = document.createElement("div");
+      el.className = "uplink";
+      el.innerHTML = Uplink.tall(200 * host.offsetHeight / host.offsetWidth);
+      host.appendChild(el);
+      // pumpShow's clock: the fall (600 ms), the surge (1150), the roll in (~1000), the collapse (340)
+      later(600, () => el.classList.add("rip"));
+      later(1750, () => {
+        if (withLabel) Uplink.label(el, x === "MAX" ? "MAX" : "x" + x);
+        el.classList.add("landed"); if (x === "MAX") el.classList.add("fulltank");
+        el.style.setProperty("--c", colour);
+      });
+      later(2830, () => el.classList.add("out"));
+      later(3300, () => el.remove());
+    }
+  }
+  fresh();
+  $("reset").onclick = fresh;
+  $("label").onclick = () => { withLabel = !withLabel; };
+  for (const b of document.querySelectorAll("[data-x]")) b.onclick = () => fire(b.dataset.x, b.dataset.c);
+</script>
+</body>
+</html>

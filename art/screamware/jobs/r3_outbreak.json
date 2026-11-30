@@ -1,0 +1,10 @@
+{
+ "name": "r3_outbreak",
+ "aspect_ratio": "3:2",
+ "size": "1536x1024",
+ "background": "transparent",
+ "refs": [
+  "art/screamware/raw/r3_modes.png"
+ ],
+ "prompt": "ONE title logo sticker for a slot machine game, centred, filling about 90 percent of the width, on a fully transparent background: the single word OUTBREAK, spelled exactly O-U-T-B-R-E-A-K, drawn EXACTLY like the OUTBREAK logo on the reference sheet (the same fat slanted comic shout capitals, electric cyan #1FC8FF with coarse halftone dots in the lower half, thick black outline, hard black drop block, thick white sticker border with a thin black keyline). Around the letters, instead of the reference's pixel creatures, draw four or five small round VIRUS GERMS in black ink and cyan: simple round blobs covered in little knobbed spikes, like a cartoon microbe under a microscope, with a few ink dots drifting between them as if spreading. No pixel-art creatures, no arcade-game aliens, no insects, no faces. Each one is a die-cut vinyl sticker: the drawing is surrounded by a thick, even, clean white border that follows its outer silhouette (no square backing), with a thin black keyline around the white border. Nothing outside the stickers: fully transparent background. Art style: a xeroxed underground hacker zine cut and pasted from 1950s-60s horror and superhero comic books. Bold black brush-and-pen ink with confident varied line weight, feathered strokes, crosshatching and big spotted blacks. Shading ONLY with coarse Ben-Day halftone dots and hatching - no smooth gradients, no airbrush. Black and white plus flat neon spot colour, printed slightly off-register so a thin sliver of colour peeks past the ink line. Faint photocopy grain. Graphic, punk, high contrast, a little grotesque and funny, never gory. NOT a 3D render, NOT glossy plastic, NOT soft painterly shading, NOT anime, NOT clean flat vector. Entirely original designs: no existing logos, brands, game characters, hacker-group symbols or real people, no words or letters anywhere unless the prompt asks for them. The only text is the word OUTBREAK."
+}

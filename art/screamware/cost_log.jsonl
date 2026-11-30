@@ -13,3 +13,6 @@
 {"name": "r2_bg_city", "file": "art\\screamware\\raw\\r2_bg_city.png", "size": [3840, 2160], "mode": "RGB", "cost": 0.112303, "model": "openai/gpt-image-2.6-sunburst", "secs": 52.3, "t": "2026-11-30 01:09:50"}
 {"name": "r2_bg_wall_cyan", "file": "art\\screamware\\raw\\r2_bg_wall_cyan.png", "size": [3840, 2160], "mode": "RGB", "cost": 0.112148, "model": "openai/gpt-image-2.6-sunburst", "secs": 46.8, "t": "2026-11-30 01:10:38"}
 {"name": "r2_bg_lair", "file": "art\\screamware\\raw\\r2_bg_lair.png", "size": [3840, 2160], "mode": "RGB", "cost": 0.122701, "model": "openai/gpt-image-2.6-sunburst", "secs": 58.5, "t": "2026-11-30 01:11:37"}
+{"name": "r3_titles", "file": "art\\screamware\\raw\\r3_titles.png", "size": [3072, 2048], "mode": "RGBA", "cost": 0.110236, "model": "openai/gpt-image-2.6-sunburst", "secs": 51.1, "t": "2026-11-30 01:23:43"}
+{"name": "r3_modes", "file": "art\\screamware\\raw\\r3_modes.png", "size": [3072, 2048], "mode": "RGBA", "cost": 0.110811, "model": "openai/gpt-image-2.6-sunburst", "secs": 116.3, "t": "2026-11-30 01:26:26"}
+{"name": "r3_outbreak", "file": "art\\screamware\\raw\\r3_outbreak.png", "size": [1536, 1024], "mode": "RGBA", "cost": 0.055021, "model": "openai/gpt-image-2.6-sunburst", "secs": 39.4, "t": "2026-11-30 01:29:03"}

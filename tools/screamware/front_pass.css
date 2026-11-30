@@ -1,0 +1,183 @@
+
+  /* ==========================================================================================================
+     SCREAMWARE (2026-11-30) - the reskin's own pass, appended by tools/screamware/reskin_front.py. The look is a
+     xeroxed 1950s horror-comic zine (art/screamware/STYLE.md): ink black, xerox paper, ONE neon spot colour a
+     scene - acid green in the base game, cyan in OUTBREAK, hot magenta in ZERO DAY, violet in MELTDOWN, warning
+     yellow in DATA DUMP (html[data-scene], set by Scene.to). The HUD stays black and white.
+     ========================================================================================================== */
+  :root {
+    --bg: #0B0B0D; --panel: #121214; --panel2: #1C1C20; --line: #2C2C31; --ink: #F4F1E8; --ink-soft: #A9A69B;
+    --paper: #F4F1E8; --inkk: #0B0B0D;
+    --spot: #B8FF1F; --spot-rgb: 184, 255, 31;        /* the scene's spot colour */
+    --hot: #FF2E93; --cy: #1FC8FF; --vio: #8A3CFF; --warn: #FFE312; --red: #FF3B2F;
+    --neon: var(--spot); --gold: var(--spot); --fs-green: #B8FF1F; --fs-purple: #FF2E93; --green: #B8FF1F; --teal: #1FC8FF; --midnight: #FF2E93;
+    --zine: "Courier New", Courier, ui-monospace, monospace;
+    --wall-patch: none;
+    /* frame_sq.webp (tools/screamware/install_front.py prints these; keep them in step with frame_sq.json) */
+    --fo-l: .10237; --fo-t: .20775; --fo-w: .79526; --fo-h: .65705;
+    --sg-l: .19973; --sg-t: .00029; --sg-w: .60054; --sg-h: .20295;
+  }
+  @media (orientation: landscape) and (min-aspect-ratio: 4/3) {
+    /* frame_wide.webp: its opening is the icon grid's own shape (1168 x 716), so nothing is stretched */
+    :root { --fo-l: .07962; --fo-t: .18004; --fo-w: .84076; --fo-h: .68003; --sg-l: .30538; --sg-t: .00033; --sg-w: .38924; --sg-h: .17504; }
+  }
+  html[data-scene="zombie"] { --spot: #1FC8FF; --spot-rgb: 31, 200, 255; }
+  html[data-scene="midnight"] { --spot: #FF2E93; --spot-rgb: 255, 46, 147; }
+  html[data-scene="nitro"] { --spot: #8A3CFF; --spot-rgb: 138, 60, 255; }
+  html[data-scene="fillup"] { --spot: #FFE312; --spot-rgb: 255, 227, 18; }
+
+  /* ---------- the scene ---------- */
+  body { background: #0B0B0D; }
+  #bgwall, body:not(.features-up) #bgwall { background: #0B0B0D var(--wall-img) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat; }
+  #bgalt, body:not(.features-up) #bgalt { background: #0B0B0D var(--alt, none) var(--wall-x, 50%) var(--wall-y, 50%) / var(--wall-scale) no-repeat;
+    transition: opacity .12s linear; }   /* swapped under the wipe's cover, not faded */
+  #bgwall::after { background: linear-gradient(rgba(11, 11, 13, .08), rgba(11, 11, 13, .2)); }
+  @media (max-aspect-ratio: 1/1) { :root { --wall-x: 100%; } }   /* an upright screen looks at the billboard side of the city */
+  .bonusintro .wall { background: #0B0B0D var(--wall-img) center / cover no-repeat; }
+  .bonusintro.k-premium .wall { background-image: var(--zombie-img); }
+  .bonusintro .wall::after { background: rgba(0, 0, 0, .5); }
+
+  /* ---------- the board: dark xerox paper in the pop-up window ---------- */
+  .boardplate { background: linear-gradient(rgba(11, 11, 13, .1), rgba(11, 11, 13, .34)), url("assets/board_bg.webp") center / cover, #0B0B0D !important;
+    border-radius: 0 !important; box-shadow: inset 0 0 0 3px #0B0B0D, inset 0 0 34px rgba(0, 0, 0, .8) !important;
+    left: calc(var(--bpx) * .62) !important; right: calc(var(--bpx) * .62) !important;
+    top: calc(var(--bpt) * .8) !important; bottom: calc(var(--bpb) * .7) !important; }
+  #board.fillup .boardplate { background: linear-gradient(rgba(11, 11, 13, .2), rgba(11, 11, 13, .5)), url("assets/board_bg.webp") center / cover, #0B0B0D !important; }
+  .glassfx { background: none; box-shadow: none; }
+  .frameglow { --flash: var(--spot); border-radius: 2px; }
+  .board::after { box-shadow: 0 0 26px rgba(var(--spot-rgb), .35); }
+  /* the logo: a label taped across the title bar (its box is frame_*.json "sign") */
+  #framelogo { left: calc(var(--sg-l) * 100%); width: calc(var(--sg-w) * 100%); top: calc(var(--sg-t) * 100%); height: calc(var(--sg-h) * 100%);
+    filter: drop-shadow(4px 5px 0 rgba(0, 0, 0, .45));
+    transform-origin: calc((.5 - var(--sg-l)) / var(--sg-w) * 100%) calc((.5 - var(--sg-t)) / var(--sg-h) * 100%); }
+  /* the near miss: the reels still to land are lit in the scene's colour, not gold */
+  .reel.antic { border-color: #fff; border-radius: 3px; background: rgba(var(--spot-rgb), .12);
+    box-shadow: 0 0 0 2px var(--spot), 0 0 16px rgba(var(--spot-rgb), .95), 0 0 44px rgba(var(--spot-rgb), .6), inset 0 0 0 2px #fff, inset 0 0 28px rgba(var(--spot-rgb), .5); }
+  .reel.antic::before { box-shadow: 0 0 0 3px #fff, 0 0 26px rgba(var(--spot-rgb), 1), 0 0 64px rgba(var(--spot-rgb), .7), inset 0 0 0 2px #fff, inset 0 0 36px rgba(var(--spot-rgb), .65); }
+  .reel.antic::after { border-radius: 3px; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .0) 0 3px, rgba(255, 255, 255, .13) 3px 4px),
+    linear-gradient(0deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, .4) 50%, rgba(255, 255, 255, 0) 65%) 0 0 / 100% 260% no-repeat; }
+
+  /* ---------- the Watcher's box (placeWatcher puts it in #camfar, right of the frame) ---------- */
+  .watchbox { display: none; }
+  html.railside .watchbox:not([hidden]) { display: block; position: absolute; z-index: 1; pointer-events: none; }
+  body.features-up .watchbox { visibility: hidden; }
+
+  /* ---------- the jackpots: four stacked pop-up windows, MINI.EXE ... GRAND.EXE ----------
+     Each .jp is its drawn window (assets/jackpot/plaque_<level>.webp, 640 x 292: the title bar holds its name,
+     the paper body - .0234 .3185 .9578 .9075 of the picture - takes the prize, lettered live). Landscape: a
+     staggered stack left of the board, like windows cascading; portrait: side by side over it. */
+  .jpbar { gap: 10px; margin: 14px auto 12px; width: var(--frw, 100%); max-width: 100%; }
+  html.railside .jpbar { width: 300px; aspect-ratio: auto; padding: 0; gap: 14px; right: calc(100% + 26px); }
+  html.railside .jpbar::before, html.railside .jpbar::after { display: none; }
+  .jp, html.railside .jp { width: auto; height: auto; aspect-ratio: 640 / 292; flex: 1 1 0; max-width: 340px; padding: 0; margin: 0; border: 0; border-radius: 0;
+    background: center / 100% 100% no-repeat; box-shadow: none; overflow: visible; display: block; filter: none; container-type: inline-size; }
+  html.railside .jp { width: 100%; flex: none; max-width: none; }
+  html.railside .jp.major { translate: 14px 0; rotate: -.8deg; }
+  html.railside .jp.minor { translate: 0 0; rotate: .7deg; }
+  html.railside .jp.mini { translate: 12px 0; rotate: -.5deg; }
+  html.railside .jp.grand { rotate: .4deg; }
+  .jp::before, .jp::after { display: none !important; }
+  html .jpbar .jp.grand { background-image: url("assets/jackpot/plaque_grand.webp"); --jpc: #FFE312; }
+  html .jpbar .jp.major { background-image: url("assets/jackpot/plaque_major.webp"); --jpc: #FF2E93; }
+  html .jpbar .jp.minor { background-image: url("assets/jackpot/plaque_minor.webp"); --jpc: #1FC8FF; }
+  html .jpbar .jp.mini  { background-image: url("assets/jackpot/plaque_mini.webp"); --jpc: #B8FF1F; }
+  .jp .jpv, html.railside .jp .jpv, .jp.grand .jpv { position: absolute; left: 2.4%; right: 4.3%; top: 32%; bottom: 9.5%; margin: 0; display: grid; place-items: center;
+    font: 700 13.2cqw/1 "Fredoka", sans-serif; letter-spacing: .01em; color: #0B0B0D; text-shadow: none; -webkit-text-stroke: 0; white-space: nowrap; }
+  .jp .jpv, html.railside .jp .jpv { font-size: min(13.2cqw, calc(136cqw / var(--n, 8))); }   /* a long figure (a big bet, another currency) shrinks to the body (--n: its length, jpPaint) */
+  .jpbar.spinning .jp { filter: none; opacity: .55; }
+  .jp.lit, .jp.won { opacity: 1 !important; z-index: 3; box-shadow: none; }
+  .jp.lit { scale: 1.07; filter: none !important; outline: 4px solid var(--jpc); outline-offset: 2px; }
+  .jp.won { animation: jpwon3 .3s steps(2, end) infinite; filter: none !important; outline: 5px solid var(--jpc); outline-offset: 3px; }
+  @keyframes jpwon3 { 0% { scale: 1.06; translate: -2px 0; } 50% { scale: 1.13; translate: 3px -1px; } 100% { scale: 1.08; translate: 0 1px; } }
+  .jp.lit .jpv, .jp.won .jpv { background: var(--jpc); }
+
+  /* ---------- win lettering: comic shout titles, shout numerals, ransom-note words ---------- */
+  .totalwin .twamount .sym, .fswin .sym, .fillsum .fsmoney .sym, .fuelnum .sym, .bonusintro .bfig .sym {
+    font-family: Impact, "Arial Black", "Fredoka", sans-serif; font-style: italic; font-weight: 400; color: #B8FF1F; -webkit-text-stroke-color: #0B0B0D; paint-order: stroke fill;
+    text-shadow: .05em .05em 0 #0B0B0D, .09em .09em 0 #0B0B0D; letter-spacing: .02em; }
+  .gword { filter: none; gap: 0; }
+  .gword img { height: min(1.7em, calc(92vw / var(--n, 8) / .72)); margin: 0 -.03em; }
+  .gword .sp { width: min(.42em, calc(26vw / var(--n, 8))); }
+  .bonusintro .bfs .gword img { height: min(1.5em, calc(92vw / var(--n, 8) / .72)); }
+  html:not(.mob) .gword { filter: drop-shadow(.06em .08em 0 rgba(0, 0, 0, .55)); }
+  .totalwin .twcont, .bonusintro .bcont { font-family: var(--zine); font-weight: 700; letter-spacing: .16em; color: #F4F1E8; -webkit-text-stroke: 0;
+    text-shadow: 2px 2px 0 #0B0B0D, -1px -1px 0 #0B0B0D, 0 0 12px rgba(0, 0, 0, .8); background: #0B0B0D; padding: .3em .9em; border: 2px solid #F4F1E8; display: inline-block; }
+  .bonusintro .bhow { font-family: var(--zine); font-weight: 700; color: #0B0B0D; -webkit-text-stroke: 0; text-shadow: none; background: #F4F1E8; border: 3px solid #0B0B0D;
+    box-shadow: 6px 6px 0 #0B0B0D; padding: 1.4vh 1.8vw; letter-spacing: 0; line-height: 1.38; }
+  .bonusintro .bhow b { font-family: var(--zine); color: #0B0B0D; background: var(--bk, #B8FF1F); padding: 0 .25em; letter-spacing: 0; -webkit-text-stroke: 0; font-size: 1em; }
+  .bonusintro .bhow strong { color: #0B0B0D; -webkit-text-stroke: 0; letter-spacing: .12em; text-transform: uppercase; border-bottom: 3px solid #0B0B0D; }
+  .bonusintro.k-fillup { --bk: #FFE312; --bglow: 255, 227, 18; }
+  .bonusintro.k-premium { --bk: #1FC8FF; --bglow: 31, 200, 255; }
+  .bonusintro.k-midnight { --bk: #FF2E93; --bglow: 255, 46, 147; }
+  .bonusintro .blogo { filter: drop-shadow(6px 8px 0 rgba(0, 0, 0, .6)); }
+
+  /* ---------- the three intro cards: pop-up windows (feature_card*.webp, 720 x 970: title bar .0186-.134 down,
+     body .1443-.9649) that drop in and settle; the copy is typed on the paper in ink ---------- */
+  .fbox { animation: fsway 5.2s steps(6, end) infinite; filter: none; }
+  .fbox:nth-child(1) { --fa: #FFE312; background-image: url("assets/feature_card_j.webp"); }
+  .fbox:nth-child(2) { --fa: #B8FF1F; }
+  .fbox:nth-child(3) { --fa: #FF2E93; background-image: url("assets/feature_card_x.webp"); }
+  .fbox::after { display: none; }
+  .fbox:hover { filter: none; }
+  .fbox .fin { left: 6.5%; right: 8.5%; top: 2.4%; bottom: 6%; }
+  .fbox h3 { order: -1; height: 11.4cqw; width: 56%; align-self: flex-start; margin: 0 0 5cqw 1.5cqw; display: flex; align-items: center; justify-content: flex-start;
+    font-family: var(--zine); font-weight: 700; font-size: 5.3cqw; letter-spacing: 0; line-height: 1; text-align: left;
+    color: #0B0B0D; -webkit-text-stroke: .12cqw #0B0B0D; text-shadow: none; }
+  .fbox p, .fbox p.fshort { font-family: "Fredoka", var(--read); font-weight: 600; font-size: 4.35cqw; color: #0B0B0D; -webkit-text-stroke: 0; text-shadow: none; letter-spacing: 0; line-height: 1.3; }
+  .fbox p b, .fbox p.fshort b { font-family: "Fredoka", var(--read); font-weight: 700; color: #0B0B0D; background: var(--fa); padding: 0 .22em; letter-spacing: 0; font-size: 1em;
+    box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .fbox p.flong, .fbox p.fshort { font-size: 4.75cqw; margin-top: 2cqw; }
+  .fbox .ficon { margin-top: 1cqw; width: 54%; }
+  .fbox .ficon::before { background: repeating-conic-gradient(from 0deg, #0B0B0D 0 5deg, transparent 5deg 18deg); opacity: .16; animation-duration: 30s; }
+  .fbox .ficon img { filter: drop-shadow(4px 5px 0 rgba(0, 0, 0, .5)); }
+  .fbox .fmult, .fbox .fjp { text-shadow: 2px 2px 0 #0B0B0D, -1px -1px 0 #0B0B0D, 1px -1px 0 #0B0B0D, -1px 1px 0 #0B0B0D; }
+  .fpuff { border-radius: 0; background: #F4F1E8; border: 1px solid #0B0B0D; }
+  .features .ftitle { filter: drop-shadow(6px 8px 0 rgba(0, 0, 0, .55)); }
+  /* CLICK TO PLAY: an OK button off a pop-up - paper, ink keyline, a hard shadow */
+  .features .fcont { font-family: "Fredoka", sans-serif; font-weight: 700; letter-spacing: .14em; color: #0B0B0D; text-shadow: none; }
+  .features .fcont .ftxt { padding: .34em 1.3em .3em; background: #F4F1E8; border: 3px solid #0B0B0D; box-shadow: 5px 5px 0 #0B0B0D; text-shadow: none; }
+  .features .fcont .fhit:hover .ftxt { background: var(--spot); }
+
+  /* ---------- the win figure over a cluster: a comic price tag - spot colour, fat ink outline, a hard drop ---------- */
+  .winpop { font-style: italic; letter-spacing: .01em; -webkit-text-stroke: 5px #0B0B0D; text-shadow: 3px 4px 0 #0B0B0D, 6px 7px 0 rgba(255, 46, 147, .9); }
+  .winpop .wpx { color: #FFE312; -webkit-text-stroke: 4px #0B0B0D; text-shadow: 2px 3px 0 #0B0B0D; }
+  .banner::before { filter: none; opacity: 1; }
+  .banner .big { text-shadow: 3px 4px 0 #0B0B0D, 0 0 18px rgba(0, 0, 0, .9); }
+  .tally { text-shadow: 4px 5px 0 #0B0B0D; }
+  @container (max-width: 230px) { .fbox h3 { font-size: 5.4cqw; } }
+
+  /* ---------- the Bonus Buy menu: the same layout, zine paint ---------- */
+  #bonusWrap .bssnow { display: none; }
+  #bonusWrap .bshop { backdrop-filter: none; }
+  #bonusWrap .bclogo { filter: drop-shadow(3px 4px 0 rgba(0, 0, 0, .6)); }
+
+  /* ---------- DATA DUMP: the signal meter (fillup/gauge.webp: three rising bars cut open) ---------- */
+  .fgauge > i { border-radius: 0; background: #0B0B0D; top: auto; }
+  .fgauge > i:nth-of-type(1) { left: 43%; top: 51.69%; width: 12.33%; height: 30.74%; }
+  .fgauge > i:nth-of-type(2) { left: 57.33%; top: 31.93%; width: 12.33%; height: 50.5%; }
+  .fgauge > i:nth-of-type(3) { left: 71.67%; top: 12.17%; width: 12.33%; height: 70.26%; }
+  .fgauge > i::before { left: 0; right: 0; border-radius: 0; background: repeating-linear-gradient(0deg, rgba(11, 11, 13, .28) 0 2px, transparent 2px 6px), #FFE312; }
+  .fgauge > i::after { background: #fff; }
+  .fgauge > i.on { box-shadow: none; }
+  #fsCard.low .fgauge > i.on::before { background: repeating-linear-gradient(0deg, rgba(11, 11, 13, .28) 0 2px, transparent 2px 6px), #FF3B2F; }
+  .ftotal .fslbl, .fspins .fslbl { color: #FFE312; text-shadow: 2px 2px 0 #0B0B0D; }
+  .fspins .fslbl b { color: #FFE312; }
+  .fillsum { background: #0B0B0D; box-shadow: inset 0 0 0 4px #FFE312, inset 0 0 0 8px #0B0B0D; border-radius: 0; }
+  .fillsum .fswhy { font-family: var(--zine); color: #0B0B0D; background: #FFE312; -webkit-text-stroke: 0; text-shadow: none; padding: .05em .5em; }
+  .fillsum .fsmult { color: #F4F1E8; -webkit-text-stroke: 6px #0B0B0D; }
+
+  /* ---------- feature shows ---------- */
+  .colglow { border-radius: 2px; }
+  .scratchcard { border-radius: 2px; box-shadow: 0 0 0 3px #0B0B0D, 5px 5px 0 3px #0B0B0D; background: #F4F1E8; }
+  .scratchcard.gold { box-shadow: 0 0 0 3px #0B0B0D, 5px 5px 0 3px #0B0B0D; background: #FFE312; }
+  .scratchcard .all { font-family: var(--zine); color: #0B0B0D; }
+  .modesplash img { filter: drop-shadow(8px 10px 0 rgba(0, 0, 0, .6)); }
+
+  /* ---------- the HUD keeps its black and white; what the palette pass could not know ---------- */
+  .stat .val.up { color: #fff; } .stat .val.down { color: #fff; }
+  .bottom :focus-visible { outline-color: #fff; }
+
+  /* ---------- phones: nothing of this pass may cost a layer at rest ---------- */
+  html.mob .fbox, html.mob .fbox .ficon::before, html.mob .fbox .ficon img { animation: none !important; }
+  html.mob #framelogo, html.mob .fbox .ficon img, html.mob .features .ftitle, html.mob .bonusintro .blogo, html.mob #bonusWrap .bclogo, html.mob .modesplash img { filter: none; }
+  @media (prefers-reduced-motion: reduce) { .fbox, .jp.won { animation: none !important; } }

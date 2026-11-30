@@ -29,7 +29,7 @@ def cut(path, pad=8):
         boxes.append((k, xs.min(), ys.min(), xs.max(), ys.max()))
     # reading order: group by row (centre y within 25% of the sheet height), then x
     H = im.shape[0]
-    boxes.sort(key=lambda b: (round(((b[2] + b[4]) / 2) / (H * .5)), b[1]))
+    boxes.sort(key=lambda b: (int(((b[2] + b[4]) / 2) // (H * .5)), b[1]))
     name = os.path.splitext(os.path.basename(path))[0]
     os.makedirs(OUT, exist_ok=True)
     outs = []

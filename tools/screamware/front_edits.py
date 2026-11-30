@@ -1,0 +1,523 @@
+"""The edits reskin_front.py makes to High Peaks' index.html and rules.js (exact strings; (old, new[, count])).
+New text is never recoloured (reskin_front.py protects it), so the colours written here are the palette's own."""
+
+# ============================================================================ index.html: single replacements
+INDEX = [
+    # ---------------------------------------------------------------- head, markup
+    ('<title>High Peaks</title>\n<link rel="icon" href="data:,">\n',
+     '<title>SCREAMWARE</title>\n<link rel="icon" href="data:,">\n'
+     '<script>\n'
+     '// The phone tier (the sister games\' test, zeqpz/poweroutage): every phone and tablet - WebKit on iOS, touch Android,\n'
+     '// small touch screens - and the lobby\'s own word for it (device=mobile). High Peaks had no such switch; SCREAMWARE\'s\n'
+     '// new visuals all read it: no scene canvas (scenelife.js), a still Watcher (watcher.js), only the cheap glitches\n'
+     '// (glitchfx.js), the upload beam without its glow (uplink.js). ?mobile=1 / ?mobile=0 force it either way (QA).\n'
+     'window.MOBILE = (() => {\n'
+     '  const p = new URLSearchParams(location.search), q = p.get("mobile");\n'
+     '  if (q === "1" || q === "0") return q === "1";\n'
+     '  if (p.get("device") === "mobile") return true;\n'
+     '  const ua = navigator.userAgent || "", touch = (navigator.maxTouchPoints || 0) > 1;\n'
+     '  const ios = /iP(hone|od|ad)|CriOS|FxiOS|EdgiOS/.test(ua) || (/Macintosh/.test(ua) && touch) || (navigator.platform === "MacIntel" && touch);\n'
+     '  const small = Math.min(screen.width || 9999, screen.height || 9999) <= 820;\n'
+     '  return ios || (touch && (/Android|Mobi|Tablet|Silk|Kindle/i.test(ua) || small));\n'
+     '})();\n'
+     'document.documentElement.classList.toggle("mob", window.MOBILE);\n'
+     '</script>\n'),
+    ('<div id="bgwall" role="img" aria-label="High Peaks ski lodge in the snowy mountains"></div>',
+     '<div id="bgwall" role="img" aria-label="A hacked city at night, every window and billboard showing screaming faces and pixel skulls"></div>'),
+    ('      <div class="jp grand" data-lvl="grand"><img src="assets/jackpot/grand.webp" alt="Grand" draggable="false"><b class="jpv"></b></div>\n'
+     '      <div class="jp major" data-lvl="major"><img src="assets/jackpot/major.webp" alt="Major" draggable="false"><b class="jpv"></b></div>\n'
+     '      <div class="jp minor" data-lvl="minor"><img src="assets/jackpot/minor.webp" alt="Minor" draggable="false"><b class="jpv"></b></div>\n'
+     '      <div class="jp mini" data-lvl="mini"><img src="assets/jackpot/mini.webp" alt="Mini" draggable="false"><b class="jpv"></b></div>\n',
+     '      <div class="jp grand" data-lvl="grand" role="img" aria-label="Grand"><b class="jpv"></b></div>\n'
+     '      <div class="jp major" data-lvl="major" role="img" aria-label="Major"><b class="jpv"></b></div>\n'
+     '      <div class="jp minor" data-lvl="minor" role="img" aria-label="Minor"><b class="jpv"></b></div>\n'
+     '      <div class="jp mini" data-lvl="mini" role="img" aria-label="Mini"><b class="jpv"></b></div>\n'),
+    ('<img id="framelogo" src="assets/logo.webp" alt="High Peaks" draggable="false">',
+     '<img id="framelogo" src="assets/logo.webp" alt="SCREAMWARE" draggable="false">'),
+    ('  <div class="yetibox" id="yetiBox" aria-hidden="true" hidden></div>',
+     '  <div class="watchbox" id="watcherBox" aria-hidden="true" hidden></div>'),
+    ('<span class="fslbl">Stash total</span><div class="fswin fuelnum" id="fuelNum" aria-label="Stash total"></div>',
+     '<span class="fslbl">Data total</span><div class="fswin fuelnum" id="fuelNum" aria-label="Data total"></div>'),
+    ('<script src="scenefx.js"></script>\n<script src="skyfx.js"></script>\n<script src="layers.js"></script>\n<script src="icebong.js"></script>\n'
+     '<script src="boardgl.js"></script>\n<script src="hudfit.js"></script>\n<script src="charrig.js"></script>\n<script src="yeti.js"></script>\n',
+     '<script src="scenelife.js"></script>\n<script src="uplink.js"></script>\n<script src="glitchfx.js"></script>\n'
+     '<script src="boardgl.js"></script>\n<script src="hudfit.js"></script>\n<script src="watcher.js"></script>\n'),
+
+    # ---------------------------------------------------------------- names
+    ('''  H1:  { label: "SKIS",    sub: "",   cls: "high", img: "assets/flat/H1.webp" },
+  H2:  { label: "STASH",   sub: "JAR",      cls: "high", img: "assets/flat/H2.webp" },
+  H3:  { label: "SNOW",    sub: "BOARD",   cls: "high", img: "assets/flat/H3.webp" },
+  H4:  { label: "GOGGLES", sub: "",      cls: "high", img: "assets/flat/H4.webp" },
+  L1:  { label: "HOT",     sub: "COCOA",    cls: "low",  img: "assets/flat/L1.webp" },
+  L2:  { label: "JOINT",   sub: "",         cls: "low",  img: "assets/flat/L2.webp" },
+  L3:  { label: "BROWNIE", sub: "",      cls: "low",  img: "assets/flat/L3.webp" },
+  L4:  { label: "BEANIE",  sub: "",         cls: "low",  img: "assets/flat/L4.webp" },
+  L5:  { label: "PIZZA",   sub: "",         cls: "low",  img: "assets/flat/L5.webp" },
+  ZP:  { label: "LIGHTER",   sub: "",         cls: "feat", img: "assets/flat/ZP.webp" },
+  ST:  { label: "LIFT",    sub: "PASS",   cls: "feat", img: "assets/flat/ST.webp" },
+  GT:  { label: "GOLD",    sub: "PASS",   cls: "feat", img: "assets/flat/GT.webp" },
+  GP:  { label: "ICE",     sub: "BONG",       cls: "feat", img: "assets/flat/GP.webp" },
+  FDG: { label: "GREEN",   sub: "BUD",     cls: "drop", img: "assets/flat/FDG.webp" },
+  FDA: { label: "GOLD",    sub: "BUD",     cls: "drop", img: "assets/flat/FDA.webp" },
+  FDR: { label: "RED",     sub: "BUD",     cls: "drop", img: "assets/flat/FDR.webp" },
+  BS:  { label: "PEAK",    sub: "TOKEN",    cls: "scat",  img: "assets/flat/BS.webp" },
+  DS:  { label: "DIAMOND", sub: "TOKEN",   cls: "escat", img: "assets/flat/DS.webp" },
+''',
+     '''  H1:  { label: "SCREAMER", sub: "",        cls: "high", img: "assets/flat/H1.webp" },
+  H2:  { label: "BRAIN",    sub: "JAR",     cls: "high", img: "assets/flat/H2.webp" },
+  H3:  { label: "REAPER",   sub: "",        cls: "high", img: "assets/flat/H3.webp" },
+  H4:  { label: "CHATTER",  sub: "TEETH",   cls: "high", img: "assets/flat/H4.webp" },
+  L1:  { label: "FLOPPY",   sub: "DISK",    cls: "low",  img: "assets/flat/L1.webp" },
+  L2:  { label: "PIXEL",    sub: "GHOST",   cls: "low",  img: "assets/flat/L2.webp" },
+  L3:  { label: "PIXEL",    sub: "SKULL",   cls: "low",  img: "assets/flat/L3.webp" },
+  L4:  { label: "CCTV",     sub: "CAMERA",  cls: "low",  img: "assets/flat/L4.webp" },
+  L5:  { label: "HOURGLASS", sub: "",       cls: "low",  img: "assets/flat/L5.webp" },
+  ZP:  { label: "GLITCH",   sub: "BOMB",    cls: "feat", img: "assets/flat/ZP.webp" },
+  ST:  { label: "DEL",      sub: "KEY",     cls: "feat", img: "assets/flat/ST.webp" },
+  GT:  { label: "ALL",      sub: "KEY",     cls: "feat", img: "assets/flat/GT.webp" },
+  GP:  { label: "UPLOAD",   sub: "TOWER",   cls: "feat", img: "assets/flat/GP.webp" },
+  FDG: { label: "GREEN",    sub: "CHIP",    cls: "drop", img: "assets/flat/FDG.webp" },
+  FDA: { label: "AMBER",    sub: "CHIP",    cls: "drop", img: "assets/flat/FDA.webp" },
+  FDR: { label: "RED",      sub: "CHIP",    cls: "drop", img: "assets/flat/FDR.webp" },
+  BS:  { label: "SCREAM",   sub: "SCREEN",  cls: "scat",  img: "assets/flat/BS.webp" },
+  DS:  { label: "DEATH",    sub: "SCREEN",  cls: "escat", img: "assets/flat/DS.webp" },
+'''),
+    ('  base: "Base game", chance: "HIGHER CHANCE spin", fillup: "Buy STASH", premium: "Buy FRESH POWDER", nitro: "AVALANCHE SPIN", midnight: "Buy BLACK DIAMOND",',
+     '  base: "Base game", chance: "OVERCLOCK spin", fillup: "Buy DATA DUMP", premium: "Buy OUTBREAK", nitro: "MELTDOWN spin", midnight: "Buy ZERO DAY",'),
+
+    # ---------------------------------------------------------------- the tiles: ink, not night-blue glass
+    ('const TILE_TINT = { H1: "236,176,48", H2: "236,176,48", H3: "232,44,58", H4: "70,110,255",\n'
+     '                    FDG: "80,220,90", FDA: "255,170,40", FDR: "255,50,60", ST: "255,170,40", GT: "245,197,24", GP: "255,170,40", ZP: "255,110,30" };',
+     '// (SCREAMWARE: each high symbol\'s tile takes its sticker\'s spot colour - acid green, hot magenta, violet, cyan)\n'
+     'const TILE_TINT = { H1: "184,255,31", H2: "255,46,147", H3: "138,60,255", H4: "31,200,255",\n'
+     '                    FDG: "184,255,31", FDA: "255,179,31", FDR: "255,59,47", ST: "255,59,47", GT: "255,227,18", GP: "31,200,255", ZP: "255,227,18" };'),
+    ('  const rad = Math.min(w, h) * .14, rr = (x, y, ww, hh, r) => { g.beginPath(); g.roundRect(x, y, ww, hh, r); };',
+     '  const rad = Math.min(w, h) * .07, rr = (x, y, ww, hh, r) => { g.beginPath(); g.roundRect(x, y, ww, hh, r); };   // (SCREAMWARE: a cut square of paper, barely rounded)'),
+    ('    if (fuel) { lg.addColorStop(0, "rgba(46,30,20,.94)"); lg.addColorStop(1, "rgba(14,9,7,.96)"); }\n'
+     '    else { lg.addColorStop(0, "rgba(44,50,80,.92)"); lg.addColorStop(1, "rgba(15,17,33,.94)"); }',
+     '    if (fuel) { lg.addColorStop(0, "rgba(30,30,34,.94)"); lg.addColorStop(1, "rgba(11,11,13,.96)"); }\n'
+     '    else { lg.addColorStop(0, "rgba(38,38,43,.92)"); lg.addColorStop(1, "rgba(14,14,17,.95)"); }'),
+    ('    g.lineWidth = 1.5; g.strokeStyle = fuel ? "rgba(255,214,150,.16)" : "rgba(255,255,255,.15)"; g.stroke();',
+     '    g.lineWidth = 1.5; g.strokeStyle = "rgba(244,241,232,.17)"; g.stroke();'),
+
+    # ---------------------------------------------------------------- multiplier heat: yellow -> red -> hot magenta at the top
+    ('const HEAT_PURPLE = 222;   // the hue of everything over 500x (kept under its old name)',
+     'const HEAT_PURPLE = 300;   // the hue of everything over 500x (kept under its old name): past red, into magenta'),
+    ('  const c = kind === "multi" ? heatColour(v) : kind === "fs" ? "#FFB547" : "#FF7A1A";',
+     '  const c = kind === "multi" ? heatColour(v) : kind === "fs" ? "#FFE312" : "#B8FF1F";'),
+
+    # ---------------------------------------------------------------- each sticker breaks in its own spot colour, and lands with its own material
+    ('''  H1: "#FFA640", H2: "#FFE58A", H3: "#FF7A1A", H4: "#D9530A", L1: "#7EC8F2", L2: "#4F8CFF", L3: "#FFB547",
+  L4: "#FFD23C", L5: "#FF9AA4", ZP: "#FFB547", ST: "#E9DFC9", GT: "#F5C518", GP: "#FF2A3D",
+  FDG: "#6CFC54", FDA: "#FFB547", FDR: "#FF2A3D", BS: "#FF2A3D", DS: "#5B8CFF",''',
+     '''  H1: "#B8FF1F", H2: "#FF2E93", H3: "#8A3CFF", H4: "#1FC8FF", L1: "#2F6BFF", L2: "#F4F1E8", L3: "#FFE312",
+  L4: "#FF3B2F", L5: "#FF8A1F", ZP: "#FFE312", ST: "#FF3B2F", GT: "#FFE312", GP: "#1FC8FF",
+  FDG: "#B8FF1F", FDA: "#FFB31F", FDR: "#FF3B2F", BS: "#B8FF1F", DS: "#FF2E93",'''),
+    ('''// (2026-11-26: High Peaks's own - skis and a board knock like wood, the jar, the goggles, the mug and the bong
+// clink, the beanie, the joint and the slice pat, the brownie thumps into snow; LAND_PITCH sets each one apart)
+const LAND_FOLEY = {
+  H1: "landWood", H2: "landGlass", H3: "landWood", H4: "landGlass", L1: "landGlass", L2: "landCloth", L3: "landSnow",
+  L4: "landCloth", L5: "landCloth", ZP: "landMetal", ST: "landCard", GT: "landCard", GP: "landGlass",
+};
+const LAND_PITCH = { H1: .95, H3: .78, H2: .82, H4: 1, L1: .7, GP: .9, L2: 1, L4: .82, L5: .92 };''',
+     '''// (SCREAMWARE, the sound pass's materials under the old names: cloth = a sticker's pat, glass = the jar's clink,
+// wood = a keycap's thock, card = the DEL / ALL keycap, snow = a paper thud, metal = a hollow clunk, coin = a Data
+// Chip's blip; LAND_PITCH sets the symbols that share a material apart)
+const LAND_FOLEY = {
+  H1: "landCloth", H2: "landGlass", H3: "landCloth", H4: "landWood", L1: "landCard", L2: "landSnow", L3: "landWood",
+  L4: "landMetal", L5: "landGlass", ZP: "landMetal", ST: "landCard", GT: "landCard", GP: "landMetal",
+  FD: "landCoin", FDG: "landCoin", FDA: "landCoin", FDR: "landCoin", BS: "landWood", DS: "landWood",
+};
+const LAND_PITCH = { H1: 1, H3: .84, H2: .86, L5: 1.08, H4: 1, L3: .9, BS: .8, DS: .7, L1: 1.1, ST: 1, GT: .88,
+                     L4: 1.05, ZP: .9, GP: .8, L2: 1, FDG: 1, FDA: .92, FDR: .84 };'''),
+    ('''  .cell.burning .ico { filter: drop-shadow(0 0 10px rgba(170, 225, 255, .9)); }   /* ice, not ember: the exit is a freeze and shatter */''',
+     '''  .cell.burning .ico { filter: none; }   /* (SCREAMWARE: no frost glow - the exit clip is its own glitch tear and pixel burst) */'''),
+
+    # ---------------------------------------------------------------- surge: the scene's screens tear (was the canopy neon)
+    ('  if (size > 1 && window.SceneFX) SceneFX.surge();', '  if (size > 1 && window.SceneLife) SceneLife.surge();'),
+    ('    if (window.SceneFX) SceneFX.surge();\n    await banner("MAX WIN",',
+     '    if (window.SceneLife) SceneLife.surge(700);\n    if (window.GlitchFX) { GlitchFX.burst(null, 420, 2.4); GlitchFX.popups(10); }\n    await banner("MAX WIN",'),
+    ('    charReact("bonus");   // the yeti\'s wild one\n    if (window.SceneFX) SceneFX.surge();\n    sfx("bonusTrigger");\n    tick(`<b>${ev.symbol === "DS" ? "BLACK DIAMOND" : "FRESH POWDER"}</b> — ${ev.totalFs} free spins`);',
+     '    charReact("bonus");   // the Watcher\'s mind is blown\n    if (window.SceneLife) SceneLife.surge(600);\n    if (window.GlitchFX) { GlitchFX.burst(null, 380, 2); GlitchFX.popups(4); }\n    sfx("bonusTrigger");\n    tick(`<b>${ev.symbol === "DS" ? "ZERO DAY" : "OUTBREAK"}</b> — ${ev.totalFs} free spins`);'),
+    ('      Cam.trigger(cells);\n      if (window.SceneFX) SceneFX.surge();\n      sfx("bonusTrigger");\n      boardFlash("fs");\n      await hold(1400);',
+     '      Cam.trigger(cells);\n      charReact("bonus");\n      if (window.SceneLife) SceneLife.surge(600);\n      if (window.GlitchFX) { GlitchFX.burst(null, 380, 2); GlitchFX.popups(4); }\n      sfx("bonusTrigger");\n      boardFlash("fs");\n      await hold(1400);'),
+    ('      if (kind === "fillup") fillBegin();\n      if (kind === "premium") Scene.to("zombie");',
+     '      if (kind === "fillup") { fillBegin(); Scene.to("fillup"); }   // DATA DUMP has a scene of its own now: the wall in warning yellow\n      if (kind === "premium") Scene.to("zombie");'),
+    ('    boardFlash("fs");\n    if (window.SceneFX) SceneFX.surge();\n    sfx("bonusTrigger");\n    tick(`<b>+${ev.added} FREE SPINS</b>',
+     '    boardFlash("fs");\n    if (window.SceneLife) SceneLife.surge();\n    if (window.GlitchFX) GlitchFX.burst(null, 260, 1.4);\n    sfx("bonusTrigger");\n    tick(`<b>+${ev.added} FREE SPINS</b>'),
+    ('  if (REDUCED_MOTION) return;\n  if (window.SceneFX) SceneFX.surge();\n  Cam.headline(lvl);',
+     '  if (REDUCED_MOTION) return;\n  if (window.SceneLife) SceneLife.surge(380 + lvl * 120);\n'
+     '  // the scareware gag: the screen tears and error windows pop up round the edge, more of them at every tier\n'
+     '  if (window.GlitchFX) { GlitchFX.burst(null, 240 + lvl * 70, 1.3 + lvl * .45); GlitchFX.popups(3 + lvl * 3); }\n  Cam.headline(lvl);'),
+
+    # ---------------------------------------------------------------- the Upload Tower and its beam (was the ice bong)
+    ('''  regular: { name: "DUSTING", c: "#4F9BFF", lo: -90, sfx: "pumpRegular" },
+  plus: { name: "POWDER", c: "#FFB547", lo: -45, sfx: "pumpPlus" },
+  premium: { name: "BLIZZARD", c: "#FF7A1A", lo: 0, sfx: "pumpPremium" },
+  fulltank: { name: "WHITEOUT", c: "#FFA640", lo: 45, sfx: "pumpFullTank" },''',
+     '''  regular: { name: "LOW", c: "#1FC8FF", lo: -90, sfx: "pumpRegular" },
+  plus: { name: "MID", c: "#B8FF1F", lo: -45, sfx: "pumpPlus" },
+  premium: { name: "HIGH", c: "#FF2E93", lo: 0, sfx: "pumpPremium" },
+  fulltank: { name: "MAX", c: "#FFE312", lo: 45, sfx: "pumpFullTank" },'''),
+    ('const BONG_TEXT = false;   // text drawn on the ice bong when it fires (owner: none)',
+     'const BONG_TEXT = false;   // text drawn on the upload beam when it fires (owner, of the ice bong it replaces: none - no grade names, no figure)'),
+    ('  glow.style.setProperty("--c", "#FFB547");\n  const pb = cellBox(r, ev.row - 1);',
+     '  glow.style.setProperty("--c", "#B8FF1F");\n  const pb = cellBox(r, ev.row - 1);\n'
+     '  // SCREAMWARE: the Upload Tower\'s show is an UPLOAD BEAM (uplink.js) in the ice bong\'s place and on its clock: a\n'
+     '  // stream of data comes down the whole column, the symbols break as its front passes their rows (the same curve),\n'
+     '  // it surges (.rip), the roll lands (.landed: a flash, then the grade\'s colour), it collapses (.out), and only then\n'
+     '  // does the column take its multipliers. The notes below are the bong\'s; every wait in here is unchanged.'),
+    ('  const dial = fxEl("icebong tallbong pumpbong", { x: col.x + col.w / 2 - bw / 2, y: col.y - pb.h * .16, w: bw, h: bh },\n'
+     '    window.IceBong ? IceBong.tall(200 * bh / bw) : "");',
+     '  const dial = fxEl("uplink", { x: col.x + col.w / 2 - bw / 2, y: col.y - pb.h * .16, w: bw, h: bh },\n'
+     '    window.Uplink ? Uplink.tall(200 * bh / bw) : "");\n'
+     '  if (window.GlitchFX) GlitchFX.blocks(dial, 5, 150);'),
+    ('      flashCells([[r, y]], "#CFF1FF");', '      flashCells([[r, y]], "#F4F1E8");'),
+    ('  if (BONG_TEXT && window.IceBong) IceBong.label(dial, full ? "MAX" : "x" + ev.mult);',
+     '  if (BONG_TEXT && window.Uplink) Uplink.label(dial, full ? "MAX" : "x" + ev.mult);\n'
+     '  if (window.GlitchFX) { GlitchFX.blocks(dial, full ? 12 : 7, 170); if (full) GlitchFX.burst(null, 320, 1.8); }'),
+    ('    Cam.quake(1);\n    if (window.SceneFX) SceneFX.surge();\n    sparkBurst($("fxLayer"), { x: (pb.x + pb.w / 2) / $("board").offsetWidth, y: .5, n: 34, reach: 1.6, colors: ["#FFF6CF", "#FFA640", "#FF7A1A", "#ffffff"] });',
+     '    Cam.quake(1);\n    if (window.SceneLife) SceneLife.surge();\n    sparkBurst($("fxLayer"), { x: (pb.x + pb.w / 2) / $("board").offsetWidth, y: .5, n: 34, reach: 1.6, colors: ["#FFE312", "#B8FF1F", "#FF2E93", "#ffffff"] });'),
+    ('  } else tick(`<b>ICE BONG x${ev.mult}</b> on reel ${r + 1}`);', '  } else tick(`<b>UPLOAD x${ev.mult}</b> on reel ${r + 1}`);'),
+    ('      if (group.length > 1) tick(`<b>${group.length} ICE BONGS</b>`);', '      if (group.length > 1) tick(`<b>${group.length} UPLOAD TOWERS</b>`);'),
+    ('    tick(`<b>ICE BONG x${ev.mult}</b> — reel ${r + 1}`);', '    tick(`<b>UPLOAD x${ev.mult}</b> — reel ${r + 1}`);'),
+
+    # ---------------------------------------------------------------- DEL key / gold ALL key (were the lift passes), Glitch Bomb (the lighter)
+    ('  g.fillText(gold ? "GOLD" : "LIFT", 170, 110); g.font = "bold 26px Fredoka, sans-serif"; g.fillText("PASS", 170, 150);',
+     '  g.fillText(gold ? "ALL" : "DEL", 170, 110); g.font = "bold 26px Fredoka, sans-serif"; g.fillText("KEY", 170, 150);'),
+    ('      tick(`<b>LIGHTER</b> — 3x3 lit`);', '      if (window.GlitchFX) GlitchFX.burst($("board"), 150, .9);\n      tick(`<b>GLITCH BOMB</b> — 3x3 blown`);'),
+    ('      tick(`<b>${gold ? "GOLD LIFT PASS" : "LIFT PASS"}</b> — ${name}`);', '      tick(`<b>${gold ? "GOLD ALL KEY" : "DEL KEY"}</b> — ${name}`);'),
+    ('      tick(`<b>${ev.kind === "gold" ? "GOLD LIFT PASS" : "LIFT PASS"}</b> — nothing to collect`);', '      tick(`<b>${ev.kind === "gold" ? "GOLD ALL KEY" : "DEL KEY"}</b> — nothing to collect`);'),
+    ('    tick(`<b>${ev.kind === "gold" ? "GOLD LIFT PASS" : "LIFT PASS"}</b> collects`);', '    tick(`<b>${ev.kind === "gold" ? "GOLD ALL KEY" : "DEL KEY"}</b> collects`);'),
+    ('      tick(`<b>GOLD LIFT PASS</b> — x${ev.mult} EVERYTHING`);', '      tick(`<b>GOLD ALL KEY</b> — x${ev.mult} EVERYTHING`);'),
+    ('    tick(`<b>LIGHTER</b> — ${(ev.burned || []).length} drop${(ev.burned || []).length === 1 ? "" : "s"} burned`);',
+     '    tick(`<b>GLITCH BOMB</b> — ${(ev.burned || []).length} chip${(ev.burned || []).length === 1 ? "" : "s"} wiped`);'),
+
+    # ---------------------------------------------------------------- DATA DUMP (was STASH)
+    ('  if (lbl) lbl.textContent = T("Stash total");', '  if (lbl) lbl.textContent = T("Data total");'),
+    ('  const why = ev.reason === "full" ? T("Stash full") : ev.reason === "wincap" ? T("Max win") : T("Out of spins");',
+     '  const why = ev.reason === "full" ? T("Board full") : ev.reason === "wincap" ? T("Max win") : T("Out of spins");'),
+    ('alt="STASH" draggable="false">` +\n    `<div class="fswhy">${why}</div><div class="fsmult">x${fmtMult(ev.boardTotal)}</div><div class="fswin fsmoney" aria-label="${T("Stash total")}"></div>`);',
+     'alt="DATA DUMP" draggable="false">` +\n    `<div class="fswhy">${why}</div><div class="fsmult">x${fmtMult(ev.boardTotal)}</div><div class="fswin fsmoney" aria-label="${T("Data total")}"></div>`);'),
+    ('      tick(`<b>STASH</b> — ${ev.fuel} spin${ev.fuel === 1 ? "" : "s"} left`);', '      tick(`<b>DATA DUMP</b> — ${ev.fuel} spin${ev.fuel === 1 ? "" : "s"} left`);'),
+    ('      tick(`<b>LAST CHANCE</b> — land anything to top up the stash`);', '      tick(`<b>LAST CHANCE</b> — land anything to get the signal back`);'),
+    ('    tick(`<b>STASH</b> — ${ev.reason === "full" ? "board full" : ev.reason === "wincap" ? "max win" : "out of spins"}`);',
+     '    tick(`<b>DATA DUMP</b> — ${ev.reason === "full" ? "board full" : ev.reason === "wincap" ? "max win" : "out of spins"}`);'),
+    ('      tick(`<b>AVALANCHE</b> — every cell preloaded`);', '      tick(`<b>MELTDOWN</b> — every cell preloaded`);'),
+
+    # ---------------------------------------------------------------- glitches on the round's beats
+    ('async function renderReveal(ev) {\n  clearFx();\n  bounceFx();',
+     'async function renderReveal(ev) {\n  clearFx();\n  if (window.GlitchFX && !state.skip) GlitchFX.burst($("board"), 120, .5);   // spin start: a tiny tear (lines and blocks only)\n  bounceFx();'),
+    ('    const order = [];\n    for (let r = 0; r < REELS; r++) for (const y of [...goneByReel[r]].sort((a, b) => a - b)) order.push([r, y]);\n    if (!order.length) return;',
+     '    const order = [];\n    for (let r = 0; r < REELS; r++) for (const y of [...goneByReel[r]].sort((a, b) => a - b)) order.push([r, y]);\n    if (!order.length) return;\n'
+     '    if (window.GlitchFX && !state.skip) GlitchFX.blocks($("board"), 5, 130);   // every tumble: a few datamosh blocks'),
+    ('    charReact("win");\n    tagPop();\n    boardFlash("win", ev.wins.length);',
+     '    charReact("win");\n    tagPop();\n    if (window.GlitchFX && !state.skip) GlitchFX.burst($("board"), 150, .8);   // a cluster: a small tear\n    boardFlash("win", ev.wins.length);'),
+    ('    sfx("jpDrop");\n    tick(`<b>?</b> — ${T("a jackpot chance")}!`);',
+     '    sfx("jpDrop");\n    if (window.GlitchFX) GlitchFX.blocks(state.jpQ, 6, 180);\n    tick(`<b>?</b> — ${T("a jackpot chance")}!`);'),
+    ('    won.classList.add("won");\n    sfx("jpLand");',
+     '    won.classList.add("won");\n'
+     '    if (window.GlitchFX) { const big = { mini: 0, minor: 1, major: 2, grand: 3 }[ev.level] || 0;\n'
+     '      GlitchFX.burst(bar, 300, 1.4); GlitchFX.burst(null, 260 + big * 60, 1.2 + big * .4); GlitchFX.popups(2 + big * 3); }\n'
+     '    if (window.SceneLife) SceneLife.surge(500);\n'
+     '    sfx("jpLand");'),
+
+    # ---------------------------------------------------------------- a jackpot window's prize says how long it is, so a long figure shrinks to the window
+    ('    if (el) el.textContent = fmt(cents(JP_MULT[l] * 100));',
+     '    if (el) { el.textContent = fmt(cents(JP_MULT[l] * 100)); el.style.setProperty("--n", el.textContent.length); }'),
+
+    # ---------------------------------------------------------------- win figures over the board: paper white -> acid green (was frost -> glacier blue)
+    ('    chip.style.color = `hsl(${(198 + 6 * k).toFixed(0)} 100% ${(93 - 21 * k).toFixed(0)}%)`;   // frost white -> glacier blue (ice, 2026-11-23)',
+     '    chip.style.color = `hsl(${(72 + 7 * k).toFixed(0)} 100% ${(92 - 36 * k).toFixed(0)}%)`;   // xerox white -> acid green'),
+
+    # ---------------------------------------------------------------- the buy menu
+    ('''  { mode: "chance", wide: true, art: "chance", logo: "logo_chance", title: "HIGHER CHANCE", desc: "Every spin with about 1.7x the chance of triggering a bonus. Stays on until you turn it off", btn: "Activate", acc: "#FFB547" },
+  { mode: "nitro", wide: true, art: "nitro", logo: "logo_nitro", title: "AVALANCHE SPIN", desc: "Every cell preloaded from x16 to x2048 on each spin. Stays on until you turn it off", btn: "Activate", acc: "#5B8CFF" },
+  { mode: "fillup", art: "fillup", logo: "logo_fillup", title: "STASH", desc: "Collect sticky Buds - 3 spins, back to 3 whenever something lands", btn: "Play", acc: "#FF7A1A" },
+  { mode: "premium", art: "premium", logo: "logo_premium_zombie", title: "FRESH POWDER", desc: "Deep snow: 10 free spins with sticky multipliers", btn: "Play", acc: "#4F9BFF" },
+  { mode: "midnight", art: "midnight", logo: "logo_midnight", title: "BLACK DIAMOND", desc: "10 free spins with every cell starting at x4, sticky multipliers", btn: "Play", acc: "#8A6BFF" },''',
+     '''  { mode: "chance", wide: true, art: "chance", logo: "logo_chance", title: "OVERCLOCK", desc: "Every spin with about 1.7x the chance of triggering a bonus. Stays on until you turn it off", btn: "Activate", acc: "#B8FF1F" },
+  { mode: "nitro", wide: true, art: "nitro", logo: "logo_nitro", title: "MELTDOWN", desc: "Every cell preloaded from x16 to x2048 on each spin. Stays on until you turn it off", btn: "Activate", acc: "#8A3CFF" },
+  { mode: "fillup", art: "fillup", logo: "logo_fillup", title: "DATA DUMP", desc: "Collect sticky Data Chips - 3 spins, back to 3 whenever something lands", btn: "Play", acc: "#FFE312" },
+  { mode: "premium", art: "premium", logo: "logo_premium_zombie", title: "OUTBREAK", desc: "The virus spreads: 10 free spins with sticky multipliers", btn: "Play", acc: "#1FC8FF" },
+  { mode: "midnight", art: "midnight", logo: "logo_midnight", title: "ZERO DAY", desc: "10 free spins with every cell starting at x4, sticky multipliers", btn: "Play", acc: "#FF2E93" },'''),
+    ('    if (lbl) lbl.textContent = act === "nitro" ? T("Avalanche") : act === "chance" ? T("Chance") : T("Bet");',
+     '    if (lbl) lbl.textContent = act === "nitro" ? T("Meltdown") : act === "chance" ? T("Overclock") : T("Bet");'),
+
+    # ---------------------------------------------------------------- storage keys
+    ('localStorage.getItem("falcos.vol")', 'localStorage.getItem("screamware.vol")'),
+    ('localStorage.getItem("falcos.muted")', 'localStorage.getItem("screamware.muted")'),
+    ('localStorage.setItem("falcos.vol", JSON.stringify(vol))', 'localStorage.setItem("screamware.vol", JSON.stringify(vol))', 2),
+    ('localStorage.removeItem("falcos.muted")', 'localStorage.removeItem("screamware.muted")'),
+    ('const betKey = () => "falcos.bet." + RGS.state.currency;', 'const betKey = () => "screamware.bet." + RGS.state.currency;'),
+
+    # ---------------------------------------------------------------- the scene modules
+    ('  if (window.SceneFX && SceneFX.layout) SceneFX.layout();\n  if (window.SkyFX) SkyFX.layout();\n  if (window.Layers) Layers.layout();\n  placeYeti();',
+     '  if (window.SceneLife) SceneLife.layout();\n  placeWatcher();'),
+    ('if (window.SceneFX) SceneFX.start($("bgwall"));\nif (window.SkyFX) SkyFX.start($("bgwall"));   // High Peaks: clouds, hut smoke and windows, spindrift and snow (no people)\n'
+     'if (window.Layers) Layers.start($("bgwall"), $("camfar"));   // the scene in depth: far peaks, clouds, the summit, the lift, the flag; close drifts in the corners',
+     '// SCREAMWARE: the scene\'s life is IN the picture (scenelife.js: hacked windows, the billboard, monitors, the moon\'s\n'
+     '// halo, xerox dust, MELTDOWN\'s lightning) - one canvas on a desktop, the still plate on a phone. The logo on the\n'
+     '// frame tears now and then.\n'
+     'if (window.SceneLife) SceneLife.start($("bgwall"));\n'
+     'if (window.GlitchFX) GlitchFX.haunt($("framelogo"));'),
+
+    # ---------------------------------------------------------------- preload lists
+    ('  for (const n of "YOUWNFRESPI") urls.add("assets/glacier/" + n + ".webp");   // YOU WON, FREE SPINS',
+     '  for (const n of "YOUWNFRESPITLHBAD") urls.add("assets/letters/" + n + ".webp");   // YOU WON, FREE SPINS, 3 SPINS TO FILL THE BOARD'),
+    ('  for (const n of ["plate_zombie", "plate_nitro", "plate_midnight"]) urls.add(plateUrl("assets/scene/" + n + ".webp"));   // the bonus scenes\n'
+     '  for (const n of ["zombie", "nitro", "midnight"]) urls.add(plateUrl("assets/scene/signpatch_" + n + ".webp"));   // and their play-time sign patches\n',
+     '  for (const n of ["plate_zombie", "plate_nitro", "plate_midnight", "plate_fillup"]) urls.add(plateUrl("assets/scene/" + n + ".webp"));   // the bonus scenes\n'),
+
+    # ---------------------------------------------------------------- the ransom-note letters (were the glacier letters)
+    ('function glacierWord(text) {', 'function ransomWord(text) {'),
+    ('    else html += `<img src="assets/${/[0-9]/.test(ch) ? "num" : "glacier"}/${ch}.webp" alt="${ch}" draggable="false">`;',
+     '    else html += `<img src="assets/${/[0-9]/.test(ch) ? "num" : "letters"}/${ch}.webp" alt="${ch}" draggable="false">`;'),
+
+    # ---------------------------------------------------------------- headlines: the palette's sparks and glows
+    ('''  { scale: 1,    sparks: 16, reach: .95, knock: .7,  flash: 0,   surge: .55, glow: "91, 140, 255", colors: ["#ffffff", "#BFD3FF", "#5B8CFF", "#FFA640"] },
+  { scale: 1.07, sparks: 26, reach: 1.15, knock: 1,  flash: .28, surge: .75, glow: "255, 42, 61", colors: ["#FFC08A", "#FF7A1A", "#ffffff", "#5B8CFF"] },
+  { scale: 1.14, sparks: 40, reach: 1.4, knock: 1.5, flash: .42, surge: 1,   glow: "91, 140, 255", colors: ["#BFD3FF", "#5B8CFF", "#FF7A1A", "#ffffff"] },
+  { scale: 1.08, sparks: 34, reach: 1.3, knock: 1.1, flash: .3,  surge: .85, glow: "245, 197, 24", colors: ["#FFE58A", "#FFA640", "#ffffff", "#5B8CFF"] },''',
+     '''  { scale: 1,    sparks: 16, reach: .95, knock: .7,  flash: 0,   surge: .55, glow: "184, 255, 31", colors: ["#ffffff", "#B8FF1F", "#F4F1E8", "#0B0B0D"] },
+  { scale: 1.07, sparks: 26, reach: 1.15, knock: 1,  flash: .28, surge: .75, glow: "255, 46, 147", colors: ["#FF2E93", "#FFE312", "#ffffff", "#0B0B0D"] },
+  { scale: 1.14, sparks: 40, reach: 1.4, knock: 1.5, flash: .42, surge: 1,   glow: "31, 200, 255", colors: ["#B8FF1F", "#FF2E93", "#1FC8FF", "#ffffff"] },
+  { scale: 1.08, sparks: 34, reach: 1.3, knock: 1.1, flash: .3,  surge: .85, glow: "255, 227, 18", colors: ["#FFE312", "#F4F1E8", "#ffffff", "#0B0B0D"] },'''),
+
+    # ---------------------------------------------------------------- the intro cards
+    ('''    `<img class="ftitle" src="assets/logo.webp" alt="${T("High Peaks")}" draggable="false">` +''',
+     '''    `<img class="ftitle" src="assets/logo.webp" alt="SCREAMWARE" draggable="false">` +'''),
+    ('''        T(`<b>3</b> anywhere start <b>STASH</b>: sticky Buds worth <b>x0.2</b> to <b>x500</b> pile up while the spin gauge lasts. <b>4</b> or more start <b>FRESH POWDER</b>: <b>10</b> free spins where every cell multiplier stays for the whole bonus.`),
+        T(`<b>3</b> start <b>STASH</b>, <b>4</b> or more <b>FRESH POWDER</b>: <b>10</b> free spins, sticky multipliers.`)) +''',
+     '''        T(`<b>3</b> anywhere start <b>DATA DUMP</b>: sticky Data Chips worth <b>x0.2</b> to <b>x500</b> pile up while the signal lasts. <b>4</b> or more start <b>OUTBREAK</b>: <b>10</b> free spins where every cell multiplier stays for the whole bonus.`),
+        T(`<b>3</b> start <b>DATA DUMP</b>, <b>4</b> or more <b>OUTBREAK</b>: <b>10</b> free spins, sticky multipliers.`)) +'''),
+    ('''        T(`<b>3</b> anywhere - or <b>3</b> or more tokens of both kinds together - start <b>BLACK DIAMOND</b>: <b>10</b> free spins with sticky cell multipliers, every cell starting at <b>x4</b>, and Ice Bongs landing far more often.`),
+        T(`<b>3</b> start <b>BLACK DIAMOND</b>: <b>10</b> free spins, every cell from <b>x4</b>.`)) +''',
+     '''        T(`<b>3</b> anywhere - or <b>3</b> or more scatters of both kinds together - start <b>ZERO DAY</b>: <b>10</b> free spins with sticky cell multipliers, every cell starting at <b>x4</b>, and Upload Towers landing far more often.`),
+        T(`<b>3</b> start <b>ZERO DAY</b>: <b>10</b> free spins, every cell from <b>x4</b>.`)) +'''),
+    ('const FEATURE_JACKPOTS = [["MINI", 10, "#7CFF4F"], ["MINOR", 50, "#4FC3FF"], ["MAJOR", 250, "#C46BFF"], ["GRAND", 2500, "#FFD23F"]];',
+     'const FEATURE_JACKPOTS = [["MINI", 10, "#B8FF1F"], ["MINOR", 50, "#1FC8FF"], ["MAJOR", 250, "#FF2E93"], ["GRAND", 2500, "#FFE312"]];'),
+
+    # ---------------------------------------------------------------- the bonus intros
+    ('''  fillup: { name: "STASH", logo: "assets/menu/logo_fillup.webp", x: false, noSpins: true,
+    how: [`<b>Buds</b> stick where they land - green, gold and red, worth up to <b>x500</b> each - and change colour as they grow.`,
+          `You start with <b>3</b> spins - the gauge shows how many are left. Every spin uses one; anything new landing sets it back to 3, and a <b>PEAK Token</b> adds <b>5</b> more. The bonus ends when no spins are left.`,
+          `Lift Passes collect their neighbours, Gold Lift Passes collect the whole board and double it, Ice Bongs multiply them. At the end you win every drop left and every collector's total.`] },
+  premium: { name: "BLIZZARD", logo: "assets/menu/logo_premium_zombie.webp", x: false, z: true,
+    how: [`Fresh powder is dumping on the slopes. Every cell has its own multiplier, doubling each time a win or a feature hits it, up to <b>x2048</b>.`,
+          `In here the cells keep their multipliers for the whole bonus: a cell that reached <b>x8</b> keeps it into the next spin and keeps growing. <b>3</b> or more PEAK Tokens at the end of a spin add <b>5</b> free spins.`] },
+  midnight: { name: "BLACK DIAMOND", logo: "assets/menu/logo_midnight.webp", x: true,
+    how: [`Sticky cell multipliers for the whole bonus, every cell starting at <b>x4</b> and doubling up to <b>x2048</b>.`,
+          `Ice Bongs land far more often - and any cluster touching a <b>WHITEOUT</b> column pays the max win. <b>3</b> or more PEAK Tokens at the end of a spin add <b>5</b> free spins. The biggest bonus in the game.`] },''',
+     '''  fillup: { name: "DATA DUMP", logo: "assets/menu/logo_fillup.webp", x: false, noSpins: true,
+    how: [`<b>Data Chips</b> stick where they land - green, amber and red, worth up to <b>x500</b> each - and change colour as they grow.`,
+          `You start with <b>3</b> spins - the signal meter shows how many are left. Every spin uses one; anything new landing sets it back to 3, and a <b>Scream Screen</b> adds <b>5</b> more. The bonus ends when no spins are left.`,
+          `DEL Keys collect their neighbours, Gold ALL Keys collect the whole board and double it, Upload Towers multiply them. At the end you win every chip left and every collector's total.`] },
+  premium: { name: "OUTBREAK", logo: "assets/menu/logo_premium_zombie.webp", x: false, z: true,
+    how: [`The virus is loose and it spreads. Every cell has its own multiplier, doubling each time a win or a feature hits it, up to <b>x2048</b>.`,
+          `In here the cells keep their multipliers for the whole bonus: a cell that reached <b>x8</b> keeps it into the next spin and keeps growing. <b>3</b> or more Scream Screens at the end of a spin add <b>5</b> free spins.`] },
+  midnight: { name: "ZERO DAY", logo: "assets/menu/logo_midnight.webp", x: true,
+    how: [`Sticky cell multipliers for the whole bonus, every cell starting at <b>x4</b> and doubling up to <b>x2048</b>.`,
+          `Upload Towers land far more often - and any cluster touching a <b>MAX</b> column pays the max win. <b>3</b> or more Scream Screens at the end of a spin add <b>5</b> free spins. The biggest bonus in the game.`] },'''),
+    ('''    wrap.className = "bonusintro" + (K.x ? " x" : "") + (K.z ? " z" : "");''',
+     '''    wrap.className = "bonusintro k-" + kind + (K.x ? " x" : "") + (K.z ? " z" : "");'''),
+    ('''        `<div class="byou">${glacierWord(T("You won")) || T("You won")}</div>` +
+        (K.noSpins ? `<div class="bfs">${glacierWord(T("3 spins to fill the stash")) || T("3 spins to fill the stash")}</div>` :''',
+     '''        `<div class="byou">${ransomWord(T("You won")) || T("You won")}</div>` +
+        (K.noSpins ? `<div class="bfs">${ransomWord(T("3 spins to fill the board")) || T("3 spins to fill the board")}</div>` :'''),
+    ('''        `<div class="bfs">${glacierWord(T("Free spins")) || T("Free spins")}</div>`) +''',
+     '''        `<div class="bfs">${ransomWord(T("Free spins")) || T("Free spins")}</div>`) +'''),
+    ('''      const sparkPaint = K.x ? ["#BFD3FF", "#5B8CFF", "#ffffff", "#FF7A1A"] : ["#FFC08A", "#FF7A1A", "#ffffff", "#FFB547"];''',
+     '''      const sparkPaint = { fillup: ["#FFE312", "#F4F1E8", "#ffffff", "#0B0B0D"], premium: ["#1FC8FF", "#F4F1E8", "#ffffff", "#FF2E93"], midnight: ["#FF2E93", "#F4F1E8", "#ffffff", "#B8FF1F"] }[kind] || ["#B8FF1F", "#ffffff", "#FF2E93", "#F4F1E8"];
+      if (window.GlitchFX) setTimeout(() => { if (wrap.isConnected) GlitchFX.burst(wrap.querySelector(".blogo"), 260, 1.4); }, 620);'''),
+
+    # ---------------------------------------------------------------- the replay card: the word "cost" is never on screen (owner rule)
+    (r'''  meta.textContent = T(`${modeName} \u00b7 event ${p.event} \u00b7 bet cost ${fmt(cost)} (x${MODE_COST[state.mode]} the bet of ${fmt(bet())})`);''',
+     r'''  meta.textContent = T(`${modeName} \u00b7 event ${p.event} \u00b7 total bet ${fmt(cost)} (x${MODE_COST[state.mode]} the bet of ${fmt(bet())})`);'''),
+    (r'''    result.innerHTML = T(`Bet cost ${fmt(cost)}<br>Payout ${fmt(payout)} \u00b7 ${round.payoutMultiplier.toFixed(2)}x the bet`);''',
+     r'''    result.innerHTML = T(`Total bet ${fmt(cost)}<br>Payout ${fmt(payout)} \u00b7 ${round.payoutMultiplier.toFixed(2)}x the bet`);'''),
+
+    # ---------------------------------------------------------------- a bonus ends: back to the city (or to MELTDOWN's, while that spin is on)
+    ('  if (Scene.now !== "normal" && state.mode !== "nitro") Scene.to("normal");',
+     '  if (Scene.now !== "normal" && Scene.now !== "nitro") Scene.to(state.mode === "nitro" && spinMode() === "nitro" ? "nitro" : "normal");'),
+
+    # ---------------------------------------------------------------- stylesheet lines that named art which is gone
+    ("""    --wall-patch: url("assets/scene/signpatch_lit.webp");   /* the building's lettering hidden during play (sign_patch.py) */""",
+     '    --wall-patch: none;   /* (SCREAMWARE: the plates carry no lettering to hide) */'),
+    ('            --wall-patch: url("assets/scene/signpatch_lit_m.webp"); }', '            --wall-patch: none; }'),
+    ('    background: url("assets/scene/clouds_zombie.webp") 0 0 / 50% 100% repeat-x; animation: cloudDrift 38s linear infinite; }   /* (2026-11-26: was 90 s - "clouds always moving") */',
+     '    display: none; }   /* (SCREAMWARE: no cloud strip - scenelife.js is the life of the scenes) */'),
+    ('    background: url("assets/jackpot/board.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 10px 16px rgba(0,0,0,.45)); }',
+     '    display: none; }   /* (SCREAMWARE: no board round them - each jackpot is a pop-up window of its own) */'),
+    ('    background: url("assets/scene/layers/spr_flag.webp") 99.25% 30.25% / 8.96% auto no-repeat; filter: saturate(.85); }',
+     '    display: none; }   /* (SCREAMWARE: no flag) */'),
+]
+
+# ============================================================================ index.html: whole blocks (start marker, end marker, new)
+SCENE = r'''/* ---------- the scenes ---------- */
+// a plate's 1600-wide twin on a phone-sized window (the same test as the stylesheet's --wall-img)
+const SMALL_PLATES = matchMedia("(max-width: 900px) and (max-height: 1000px), (max-height: 500px)").matches;
+const plateUrl = u => SMALL_PLATES ? u.replace(/\.webp$/, "_m.webp") : u;
+// SCREAMWARE's scenes (the internal names are the base game's): "normal" the hacked city (bonus_wall.webp, #bgwall's
+// own background), "zombie" OUTBREAK's poster wall in cyan, "midnight" ZERO DAY's lair in magenta, "nitro" MELTDOWN -
+// the city in violet under lightning - and "fillup" DATA DUMP's wall in warning yellow. A bonus plate is laid over
+// the city inside #bgwall (#bgalt). The change is a glitch: torn paper strips shut across the screen in the scene's
+// spot colour (GlitchFX.wipe; a halftone screen on the way back to the city), the plate is swapped under them, the
+// board tears for a moment. scenelife.js follows with that plate's own life; a bonus runs scanlines over its scene.
+const Scene = (() => {
+  const PLATES = { zombie: { url: plateUrl("assets/scene/plate_zombie.webp"), spot: "#1FC8FF" },
+                   midnight: { url: plateUrl("assets/scene/plate_midnight.webp"), spot: "#FF2E93" },
+                   nitro: { url: plateUrl("assets/scene/plate_nitro.webp"), spot: "#8A3CFF" },
+                   fillup: { url: plateUrl("assets/scene/plate_fillup.webp"), spot: "#FFE312" } };
+  let alt = null, now = "normal";
+  const el = () => {
+    if (alt) return alt;
+    alt = document.createElement("div");
+    alt.id = "bgalt"; alt.setAttribute("aria-hidden", "true");
+    $("bgwall").appendChild(alt);
+    return alt;
+  };
+  async function to(name) {
+    if (name === now) return;
+    const p = PLATES[name], spot = (p || PLATES[now] || { spot: "#B8FF1F" }).spot;
+    const shut = window.GlitchFX && !REDUCED_MOTION ? GlitchFX.wipe(p ? "tear" : "dots", spot) : new Promise(r => setTimeout(r, REDUCED_MOTION ? 0 : 450));
+    if (window.GlitchFX) GlitchFX.burst($("board"), 300, 1.3);
+    await shut;
+    const a = el();
+    now = name;
+    document.documentElement.dataset.scene = name;   // the stylesheet's accents follow the scene's spot colour
+    if (window.SceneLife) SceneLife.scene(name);
+    if (window.GlitchFX) GlitchFX.scanlines(!!p);
+    if (p) { a.style.setProperty("--alt", `url("${p.url}")`); a.classList.add("on"); }
+    else a.classList.remove("on");
+  }
+  return { to, get now() { return now; } };
+})();
+
+'''
+
+WATCHER = r'''// THE WATCHER (docs/IDEATION.md section 6): a wood-panel TV whose screen is a face, standing where High Peaks' yeti
+// stood - right of the board on a landscape window (html.railside, #watcherBox), hidden where he was hidden (an
+// upright screen has no room and never loads it). Six drawn faces, swapped through a few frames of glitch
+// (watcher.js): no rig, no canvas; a phone gets a still swap and nothing at idle. charReact hands it the round's
+// moments: anticipation (two scatters down: held until the round answers), win, big_win, bonus, lose.
+// Like the yeti its box lives in #camfar - the layer the plate rides - so it pans, zooms and rolls with the scene
+// on a camera move; it is placed by the board: right of the frame, in the room beside it, its feet on the frame's
+// bottom edge.
+let watcherOn = null;
+function placeWatcher() {
+  const box = $("watcherBox");
+  if (!box || !window.Watcher) return;
+  const room = document.documentElement.classList.contains("railside");
+  box.hidden = !room;
+  const far = $("camfar"), fr = $("paintframe");
+  if (far && box.parentElement !== far) far.appendChild(box);
+  if (room && fr) {
+    const f = fr.getBoundingClientRect(), cs = getComputedStyle(document.documentElement);
+    const fit = parseFloat(cs.getPropertyValue("--fit")) || 1, side = (parseFloat(cs.getPropertyValue("--side")) || 400) * fit;
+    if (f.width > 0) {
+      const wh = Math.min(f.height * .46, side * .9 / .926), ww = wh * .926;
+      Object.assign(box.style, { height: wh.toFixed(1) + "px", width: ww.toFixed(1) + "px", left: (f.right + 4 * fit + (side - ww) / 2).toFixed(1) + "px", top: (f.bottom - wh * 1.02).toFixed(1) + "px" });
+    }
+  }
+  if (room && !watcherOn) watcherOn = Watcher.mount(box);
+}
+let charReact = kind => { if (window.Watcher) Watcher.react(kind); }, charEnter = () => {}, charExit = () => {};
+'''
+
+INDEX_BLOCKS = [
+    ("/* ---------- the scenes ---------- */\n// a plate's 1600-wide twin", "// a short splash of a mode's logo (NITRO SPIN as it starts)", SCENE),
+    ("// The yeti (owner, 2026-11-19: \"a yeti beast cartoon character", "const charsLoaded = Promise.resolve([]);", WATCHER),
+]
+
+# colours that mean something (a chip's own colour): left as they are
+KEEP = [
+    'const DROP_COLOUR = { BS: "#FF7A1A", FDG: "#6CFC54", FDA: "#FFB547", FDR: "#FF2A3D", ST: "#F5C518", GT: "#F5C518", GP: "#FFB547", ZP: "#FF6A1F" };',
+    '({ FDG: "#6CFC54", FDA: "#FFB547", FDR: "#FF2A3D" })[fdArt(f.value)] : "#F5C518");',
+]
+
+INDEX_AFTER = [
+    ('const DROP_COLOUR = { BS: "#FF7A1A", FDG: "#6CFC54", FDA: "#FFB547", FDR: "#FF2A3D", ST: "#F5C518", GT: "#F5C518", GP: "#FFB547", ZP: "#FF6A1F" };',
+     'const DROP_COLOUR = { BS: "#B8FF1F", FDG: "#B8FF1F", FDA: "#FFB31F", FDR: "#FF3B2F", ST: "#F4F1E8", GT: "#FFE312", GP: "#1FC8FF", ZP: "#FFE312" };'),
+    ('({ FDG: "#6CFC54", FDA: "#FFB547", FDR: "#FF2A3D" })[fdArt(f.value)] : "#F5C518");',
+     '({ FDG: "#B8FF1F", FDA: "#FFB31F", FDR: "#FF3B2F" })[fdArt(f.value)] : "#FFE312");'),
+]
+
+# ============================================================================ rules.js
+RULES = [
+    ('''    H1: "Skis", H2: "Stash Jar", H3: "Snowboard", H4: "Ski Goggles",
+    L1: "Hot Cocoa", L2: "Joint", L3: "Brownie", L4: "Beanie", L5: "Pizza Slice",
+    ZP: "Lighter", ST: "Lift Pass", GT: "Gold Lift Pass", GP: "Ice Bong",
+    FDG: "Bud (green)", FDA: "Bud (gold)", FDR: "Bud (red)",
+    BS: "PEAK Token", DS: "Black Diamond Token",''',
+     '''    H1: "The Screamer", H2: "Brain in a Jar", H3: "The Reaper", H4: "Chatter Teeth",
+    L1: "Floppy Disk", L2: "Pixel Ghost", L3: "Pixel Skull", L4: "CCTV Camera", L5: "Hourglass Cursor",
+    ZP: "Glitch Bomb", ST: "DEL Key", GT: "Gold ALL Key", GP: "Upload Tower",
+    FDG: "Data Chip (green)", FDA: "Data Chip (amber)", FDR: "Data Chip (red)",
+    BS: "Scream Screen", DS: "Death Screen",'''),
+    ('  const PUMP = { DUSTING: [2, 4], POWDER: [8, 16], BLIZZARD: [32, 64] };', '  const PUMP = { LOW: [2, 4], MID: [8, 16], HIGH: [32, 64] };'),
+    ('''    { keys: ["chance"], name: "HIGHER CHANCE", what: "Base spins with about 1.7 times the chance of triggering any bonus. Once activated it stays on for every spin until you turn it off." },
+    { keys: ["fillup"], name: "Buy STASH", what: "Starts the STASH bonus." },
+    { keys: ["premium"], name: "Buy FRESH POWDER", what: "Starts FRESH POWDER: 10 free spins with sticky cell multipliers." },
+    { keys: ["nitro"], name: "AVALANCHE SPIN", what: "Spins with every cell preloaded with a multiplier from x16 to x2048. Once activated it stays on for every spin until you turn it off." },
+    { keys: ["midnight"], name: "Buy BLACK DIAMOND", what: "Starts BLACK DIAMOND: 10 free spins with sticky cell multipliers, every cell starting at x4." },''',
+     '''    { keys: ["chance"], name: "OVERCLOCK", what: "Base spins with about 1.7 times the chance of triggering any bonus. Once activated it stays on for every spin until you turn it off." },
+    { keys: ["fillup"], name: "Buy DATA DUMP", what: "Starts the DATA DUMP bonus." },
+    { keys: ["premium"], name: "Buy OUTBREAK", what: "Starts OUTBREAK: 10 free spins with sticky cell multipliers." },
+    { keys: ["nitro"], name: "MELTDOWN", what: "Spins with every cell preloaded with a multiplier from x16 to x2048. Once activated it stays on for every spin until you turn it off." },
+    { keys: ["midnight"], name: "Buy ZERO DAY", what: "Starts ZERO DAY: 10 free spins with sticky cell multipliers, every cell starting at x4." },'''),
+    # the word "cost" may never be on screen (owner rule, carried over from Falcos): swept to "amount" in social copy
+    # already; in the normal copy the column is headed "Amount" (as Falcos has it)
+    ('''    ["pays", "wins"], ["paid", "won"], ["pay", "win"], ["costs", "is played for"], ["cost", "amount"],
+  ];''',
+     '''    ["pays", "wins"], ["paid", "won"], ["pay", "win"], ["costs", "is played for"], ["cost", "amount"],
+  ];
+  // Every word social mode may never show (Stake's restricted terms and their forms, and "cost": the owner's rule is
+  // that it is never on screen in any mode): RULES.restricted(text) lists what a finished screen still holds.
+  const RESTRICTED = /\\b(bets?|betting|bettor|rebet|buy(s|ing)?|bought|purchas(e|es|ed|ing)|cash|money|currency|credits?|credited|deposits?|withdraw(s|als?)?|funds?|wager(s|ed|ing)?|gambl(e|es|ed|ing)|stakes?|staked|pay(s|ing|er|ers|out|outs|table)?|paid|paylines?|costs?|costing|win feature)\\b/i;'''),
+    ('''  return { render, T, PAYS, TIERS, NAMES, RTP, MAX_WIN };''',
+     '''  /** The restricted words left in a piece of text (social-mode QA): [] when it is clean. */
+  function restricted(text) {
+    const out = [];
+    const re = new RegExp(RESTRICTED.source, "gi");
+    for (let m; (m = re.exec(String(text))); ) out.push(m[0]);
+    return out;
+  }
+
+  return { render, T, restricted, PAYS, TIERS, NAMES, RTP, MAX_WIN };'''),
+    ('''${t(`High Peaks is a 7-reel, 5-row video slot''', '''${t(`SCREAMWARE is a 7-reel, 5-row video slot'''),
+    ('''<tr><th>${t("Mode")}</th><th>${t("Cost")}</th><th>${t("What you get")}</th></tr>''', '''<tr><th>${t("Mode")}</th><th>${t("Amount")}</th><th>${t("What you get")}</th></tr>'''),
+    ('''${t("One spin. STASH, FRESH POWDER and BLACK DIAMOND trigger naturally from PEAK Tokens and Black Diamond Tokens.")}''',
+     '''${t("One spin. DATA DUMP, OUTBREAK and ZERO DAY trigger naturally from Scream Screens and Death Screens.")}'''),
+    ('''a buy asks you to confirm. HIGHER CHANCE and AVALANCHE SPIN, once activated,''', '''a buy asks you to confirm. OVERCLOCK and MELTDOWN, once activated,'''),
+    ('''In the base game the cells reset every spin; in FRESH POWDER and BLACK DIAMOND they keep their multipliers for the whole bonus.`)}''',
+     '''In the base game the cells reset every spin; in OUTBREAK and ZERO DAY they keep their multipliers for the whole bonus.`)}'''),
+    ('''does the next feature fire: all Ice Bongs together, otherwise one Lift Pass or Gold Lift Pass, otherwise one Lighter (reel by reel, top to bottom).''',
+     '''does the next feature fire: all Upload Towers together, otherwise one DEL Key or Gold ALL Key, otherwise one Glitch Bomb (reel by reel, top to bottom).'''),
+    ('''${special("ZP", "Lighter", "Lights up its 3x3 area: its own cell and the 8 around it double their multipliers, and the paying symbols there burn - they clear, feeding their doubled multipliers into any cluster they were part of. Tokens keep their place but their cells still double. It does not appear in STASH.", social, t)}''',
+     '''${special("ZP", "Glitch Bomb", "Blows up its 3x3 area: its own cell and the 8 around it double their multipliers, and the paying symbols there are wiped - they clear, feeding their doubled multipliers into any cluster they were part of. Scatters keep their place but their cells still double. It does not appear in DATA DUMP.", social, t)}'''),
+    ('''${special("ST", "Lift Pass", "Scratches off one paying symbol that is on the board: every cell holding it doubles and burns, and so does the pass's own cell. In STASH it collects every Bud in its 8 neighbours, adding their values to its own, plus any collector there that activated on an earlier spin; with nothing to collect it is removed, otherwise it stays with its total.", social, t)}''',
+     '''${special("ST", "DEL Key", "Deletes one paying symbol that is on the board: every cell holding it doubles and is wiped, and so is the key's own cell. In DATA DUMP it collects every Data Chip in its 8 neighbours, adding their values to its own, plus any collector there that activated on an earlier spin; with nothing to collect it is removed, otherwise it stays with its total.", social, t)}'''),
+    ('''${special("GT", "Gold Lift Pass", "Every paying symbol on the board doubles and burns, and so does the pass's own cell. In STASH it collects every Bud on the whole board, then doubles everything it collected.", social, t)}''',
+     '''${special("GT", "Gold ALL Key", "Select all, delete: every paying symbol on the board doubles and is wiped, and so is the key's own cell. In DATA DUMP it collects every Data Chip on the whole board, then doubles everything it collected.", social, t)}'''),
+    ('''${special("GP", "Ice Bong", `The biggest single event - at most one per column. It rolls a multiplier: ${list(PUMP.DUSTING)}, ${list(PUMP.POWDER)}, ${list(PUMP.BLIZZARD)}, or MAX. With a multiplier, every cell in its column gets it and the paying symbols in the column burn. MAX: every cell in the column becomes a MAX cell, and any cluster touching a MAX cell pays the max win. Pumps in different columns fire together. In STASH it rolls ${x(2)} to ${x(64)} and multiplies every Bud in its column and any collector there that has already collected; then it leaves.`, social, t)}''',
+     '''${special("GP", "Upload Tower", `The biggest single event - at most one per column. Its upload beam comes down the whole column and rolls a multiplier: ${list(PUMP.LOW)}, ${list(PUMP.MID)}, ${list(PUMP.HIGH)}, or MAX. With a multiplier, every cell in its column gets it and the paying symbols in the column are wiped. MAX: every cell in the column becomes a MAX cell, and any cluster touching a MAX cell pays the max win. Towers in different columns fire together. In DATA DUMP it rolls ${x(2)} to ${x(64)} and multiplies every Data Chip in its column and any collector there that has already collected; then it leaves.`, social, t)}'''),
+    ('''${special("FDA", "Buds", `STASH only. Sticky: green ${list(DROPS.green)}, gold ${list(DROPS.amber)}, red ${list(DROPS.red)}. A drop that grows changes colour: green under x5, gold from x5, red from x50.`, social, t)}''',
+     '''${special("FDA", "Data Chips", `DATA DUMP only. Sticky: green ${list(DROPS.green)}, amber ${list(DROPS.amber)}, red ${list(DROPS.red)}. A chip that grows changes colour: green under x5, amber from x5, red from x50.`, social, t)}'''),
+    ('''${special("BS", "PEAK Token", "Appears anywhere. Exactly 3 in the base game (with no Black Diamond Token) start STASH; 4 or more start FRESH POWDER. Together with a Black Diamond Token, any 3 or more tokens start BLACK DIAMOND. During FRESH POWDER and BLACK DIAMOND, 3 or more on the board a free spin ends on add 5 free spins; in STASH, each one that lands adds 5 spins to the spin gauge. It does not form clusters and has no value of its own.", social, t)}''',
+     '''${special("BS", "Scream Screen (FS)", "Appears anywhere. Exactly 3 in the base game (with no Death Screen) start DATA DUMP; 4 or more start OUTBREAK. Together with a Death Screen, any 3 or more scatters start ZERO DAY. During OUTBREAK and ZERO DAY, 3 or more on the board a free spin ends on add 5 free spins; in DATA DUMP, each one that lands adds 5 spins to the signal meter. It does not form clusters and has no value of its own.", social, t)}'''),
+    ('''${special("DS", "Black Diamond Token", "Darker and rare. 3 in the base game (or in a HIGHER CHANCE spin) start BLACK DIAMOND, and so do 3 or more tokens of both kinds together (unless 4 or more of them are PEAK Tokens: that is FRESH POWDER). It does not form clusters and has no value of its own.", social, t)}''',
+     '''${special("DS", "Death Screen (XFS)", "Darker and rare. 3 in the base game (or in an OVERCLOCK spin) start ZERO DAY, and so do 3 or more scatters of both kinds together (unless 4 or more of them are Scream Screens: that is OUTBREAK). It does not form clusters and has no value of its own.", social, t)}'''),
+    ('''  <p><b>STASH</b> — ${t("Exactly 3 PEAK Tokens and no Black Diamond Token, or bought. A Bud collection game with a spin gauge that counts your spins left; no cell multipliers. It starts with 3 spins. Every spin uses one, and any spin that lands something new (a drop or a feature) sets it back to 3 if it was lower. A PEAK Token can land in an empty cell: it adds 5 spins on top, then leaves. The bonus ends when no spins are left. At the end you win the total of every drop left plus every collector's total, times the bet, capped at the max win.")}</p>
+  <p><b>FRESH POWDER</b> — ${t("4 or more PEAK Tokens, or bought. 10 free spins of the base game with sticky cell multipliers: a cell that reached x8 keeps x8 into the next spin and keeps growing.")}</p>
+  <p><b>BLACK DIAMOND</b> — ${t("3 Black Diamond Tokens, or 3 or more tokens of both kinds together (such as 2 PEAK Tokens and 1 Black Diamond Token), or bought. 10 free spins with sticky cell multipliers, every cell starting at x4, and Ice Bongs landing far more often. The biggest bonus in the game.")}</p>
+  <p>${t("Re-triggers: in FRESH POWDER and BLACK DIAMOND, a free spin that ends with 3 or more PEAK Tokens on the board adds 5 free spins (up to 60 free spins in all). In STASH, every PEAK Token that lands adds 5 spins to the spin gauge. No bonus can start inside another.")}</p>''',
+     '''  <p><b>DATA DUMP</b> — ${t("Exactly 3 Scream Screens and no Death Screen, or bought. A Data Chip collection game with a signal meter that counts your spins left; no cell multipliers. It starts with 3 spins. Every spin uses one, and any spin that lands something new (a chip or a feature) sets it back to 3 if it was lower. A Scream Screen can land in an empty cell: it adds 5 spins on top, then leaves. The bonus ends when no spins are left. At the end you win the total of every chip left plus every collector's total, times the bet, capped at the max win.")}</p>
+  <p><b>OUTBREAK</b> — ${t("4 or more Scream Screens, or bought. 10 free spins of the base game with sticky cell multipliers: a cell that reached x8 keeps x8 into the next spin and keeps growing.")}</p>
+  <p><b>ZERO DAY</b> — ${t("3 Death Screens, or 3 or more scatters of both kinds together (such as 2 Scream Screens and 1 Death Screen), or bought. 10 free spins with sticky cell multipliers, every cell starting at x4, and Upload Towers landing far more often. The biggest bonus in the game.")}</p>
+  <p>${t("Re-triggers: in OUTBREAK and ZERO DAY, a free spin that ends with 3 or more Scream Screens on the board adds 5 free spins (up to 60 free spins in all). In DATA DUMP, every Scream Screen that lands adds 5 spins to the signal meter. No bonus can start inside another.")}</p>'''),
+    ('''(every free spin of FRESH POWDER and BLACK DIAMOND and every STASH spin has its own chance)''', '''(every free spin of OUTBREAK and ZERO DAY and every DATA DUMP spin has its own chance)'''),
+    ('''buy a bonus (STASH, FRESH POWDER, BLACK DIAMOND) or turn on a special spin (HIGHER CHANCE, AVALANCHE SPIN).''',
+     '''buy a bonus (DATA DUMP, OUTBREAK, ZERO DAY) or turn on a special spin (OVERCLOCK, MELTDOWN).'''),
+    ('''(with HIGHER CHANCE or AVALANCHE SPIN on, at that spin's price)''', '''(with OVERCLOCK or MELTDOWN on, at that spin's price)'''),
+]

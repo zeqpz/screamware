@@ -1,3 +1,24 @@
+# SCREAMWARE - game design (2026-11-30)
+
+SCREAMWARE is a reskin: the board, the math and every rule below are High Peaks' (and under it Falcos'), under new
+names - README.md has the three-column name table, docs/IDEATION.md how the theme was chosen. What is new is what a
+player sees and hears:
+
+* the world: a crew's virus on a city's screens; xeroxed horror-comic ink, halftone, one spot colour a scene (base
+  acid green, DATA DUMP yellow, OUTBREAK cyan, MELTDOWN violet, ZERO DAY magenta);
+* the board is a retro pop-up window; the jackpots are four small windows (MINI.EXE ... GRAND.EXE);
+* every symbol is a die-cut sticker on a skeleton, animated in Blender (land, idle, win, exit) - premiums in comic
+  ink, lows as pixel art;
+* the Upload Tower (the column feature) fires a data beam down its column; the Watcher (a TV with a face) reacts to
+  the round where the yeti stood;
+* glitch effects carry the theme: colour-split tears on spins, tumbles and wins, a cascade of joke error windows on
+  big wins, torn-strip and halftone wipes between scenes.
+
+Unchanged by owner rule: the black-and-white SMUKIEZ intro, the HUD's layout, the Bonus Buy menu's layout, the
+Continue / Skip resume card, all money formatting, the social-mode word swaps.
+
+---
+
 # High Peaks - game design (v1, 2026-11-18)
 
 A cartoon ski resort on the mountains, with weed (owner: open, cartoony, a bong is fine). Flat adult-animation

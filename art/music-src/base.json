@@ -1,0 +1,29 @@
+{
+ "cue": "base",
+ "model": "google/lyria-3-pro-preview",
+ "prompt": "Key: B minor. Tempo: 105 BPM. A laid-back lo-fi glitch-hop groove for a hacker horror-comic game, easy to listen to for an hour. 105 BPM, B minor, 4/4. Instrumental only, no vocals, no spoken words, no samples of existing songs. Lo-fi and a little dirty, like a photocopied punk zine: dusty sampled drum breaks, detuned 8-bit square-wave and pulse-wave leads, a round sub bass, tape wobble and vinyl crackle, and dial-up modem chirps, floppy-drive clicks and static bursts used as percussion. A relaxed head-nodding boom-bap breakbeat, a warm simple sub bassline over Bm - G - D - A, soft muted chiptune arpeggios, and one catchy, slightly spooky square-wave hook that comes back again and again. Mid-tempo, spacious and not busy, mischievous rather than aggressive, never harsh, no screeching highs. The same steady groove from start to finish. Structure: [Groove] -> [Groove with the hook] -> [Groove with arpeggios] -> [Groove with the hook]. No intro, no build-ups, no drops, no breakdown, no fade-out.",
+ "text": "[[A0]]\n[[B1]]\n[[C2]]\n[[B3]]\n[[D4]]",
+ "usage": {
+  "prompt_tokens": 252,
+  "completion_tokens": 10,
+  "total_tokens": 262,
+  "cost": 0.08,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.08,
+   "upstream_inference_prompt_cost": 0,
+   "upstream_inference_completions_cost": 0.08
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 0,
+   "image_tokens": 0,
+   "audio_tokens": 10
+  }
+ }
+}

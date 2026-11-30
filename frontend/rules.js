@@ -25,25 +25,25 @@ const RULES = (() => {
     L5: [0.2, 0.2, 0.3, 0.4, 0.5, 0.9, 1.4, 2.2, 4.5, 9, 18],
   };
   const NAMES = {
-    H1: "Skis", H2: "Stash Jar", H3: "Snowboard", H4: "Ski Goggles",
-    L1: "Hot Cocoa", L2: "Joint", L3: "Brownie", L4: "Beanie", L5: "Pizza Slice",
-    ZP: "Lighter", ST: "Lift Pass", GT: "Gold Lift Pass", GP: "Ice Bong",
-    FDG: "Bud (green)", FDA: "Bud (gold)", FDR: "Bud (red)",
-    BS: "PEAK Token", DS: "Black Diamond Token",
+    H1: "The Screamer", H2: "Brain in a Jar", H3: "The Reaper", H4: "Chatter Teeth",
+    L1: "Floppy Disk", L2: "Pixel Ghost", L3: "Pixel Skull", L4: "CCTV Camera", L5: "Hourglass Cursor",
+    ZP: "Glitch Bomb", ST: "DEL Key", GT: "Gold ALL Key", GP: "Upload Tower",
+    FDG: "Data Chip (green)", FDA: "Data Chip (amber)", FDR: "Data Chip (red)",
+    BS: "Scream Screen", DS: "Death Screen",
   };
   const ORDER = ["H1", "H2", "H3", "H4", "L1", "L2", "L3", "L4", "L5"];
   const RTP = "96.50%", MAX_WIN = 50000;
   const CELL_MAX = 2048;
   // Gas Pump grades and Fuel Drop values (FALCOS_DESIGN.md)
-  const PUMP = { DUSTING: [2, 4], POWDER: [8, 16], BLIZZARD: [32, 64] };
+  const PUMP = { LOW: [2, 4], MID: [8, 16], HIGH: [32, 64] };
   const DROPS = { green: [0.2, 0.5, 1, 2, 3], amber: [5, 10, 15, 20], red: [50, 100, 250, 500] };
   // the bet modes (the math's mode keys), as the Bonus panel sells them
   const MODES = [
-    { keys: ["chance"], name: "HIGHER CHANCE", what: "Base spins with about 1.7 times the chance of triggering any bonus. Once activated it stays on for every spin until you turn it off." },
-    { keys: ["fillup"], name: "Buy STASH", what: "Starts the STASH bonus." },
-    { keys: ["premium"], name: "Buy FRESH POWDER", what: "Starts FRESH POWDER: 10 free spins with sticky cell multipliers." },
-    { keys: ["nitro"], name: "AVALANCHE SPIN", what: "Spins with every cell preloaded with a multiplier from x16 to x2048. Once activated it stays on for every spin until you turn it off." },
-    { keys: ["midnight"], name: "Buy BLACK DIAMOND", what: "Starts BLACK DIAMOND: 10 free spins with sticky cell multipliers, every cell starting at x4." },
+    { keys: ["chance"], name: "OVERCLOCK", what: "Base spins with about 1.7 times the chance of triggering any bonus. Once activated it stays on for every spin until you turn it off." },
+    { keys: ["fillup"], name: "Buy DATA DUMP", what: "Starts the DATA DUMP bonus." },
+    { keys: ["premium"], name: "Buy OUTBREAK", what: "Starts OUTBREAK: 10 free spins with sticky cell multipliers." },
+    { keys: ["nitro"], name: "MELTDOWN", what: "Spins with every cell preloaded with a multiplier from x16 to x2048. Once activated it stays on for every spin until you turn it off." },
+    { keys: ["midnight"], name: "Buy ZERO DAY", what: "Starts ZERO DAY: 10 free spins with sticky cell multipliers, every cell starting at x4." },
   ];
 
   // Restricted phrase -> replacement, from Stake's jurisdiction-requirements table. Longer
@@ -60,6 +60,9 @@ const RULES = (() => {
     ["wager", "play"], ["gamble", "play"], ["stake", "play amount"],
     ["pays", "wins"], ["paid", "won"], ["pay", "win"], ["costs", "is played for"], ["cost", "amount"],
   ];
+  // Every word social mode may never show (Stake's restricted terms and their forms, and "cost": the owner's rule is
+  // that it is never on screen in any mode): RULES.restricted(text) lists what a finished screen still holds.
+  const RESTRICTED = /\b(bets?|betting|bettor|rebet|buy(s|ing)?|bought|purchas(e|es|ed|ing)|cash|money|currency|credits?|credited|deposits?|withdraw(s|als?)?|funds?|wager(s|ed|ing)?|gambl(e|es|ed|ing)|stakes?|staked|pay(s|ing|er|ers|out|outs|table)?|paid|paylines?|costs?|costing|win feature)\b/i;
   // Each replacement word borrows the case of the word it replaces ("Buy Bonus" -> "Get
   // Bonus", "BET" -> "PLAY"), so headings and buttons keep their look.
   function recase(from, to) {
@@ -120,7 +123,7 @@ const RULES = (() => {
     const html = `
 <section>
   <h4>${t("About the game")}</h4>
-  <p>${t(`High Peaks is a 7-reel, 5-row video slot with cluster pays and tumbling reels. A cluster is 5 or more matching symbols touching horizontally or vertically (diagonals do not count), anywhere on the board. Every cluster pays by its symbol and size (15 or more pays the top rate), times its multiplier; then the winning symbols clear, the symbols above fall, new ones drop in, and the new board is paid again. The values below are multiples of the total bet, shown at your current bet of ${fmt(bet)}.`)}</p>
+  <p>${t(`SCREAMWARE is a 7-reel, 5-row video slot with cluster pays and tumbling reels. A cluster is 5 or more matching symbols touching horizontally or vertically (diagonals do not count), anywhere on the board. Every cluster pays by its symbol and size (15 or more pays the top rate), times its multiplier; then the winning symbols clear, the symbols above fall, new ones drop in, and the new board is paid again. The values below are multiples of the total bet, shown at your current bet of ${fmt(bet)}.`)}</p>
   <div class="kvgrid">
     <div><span>RTP</span><b>${RTP}</b><small>${t("every mode")}</small></div>
     <div><span>${t("Max win")}</span><b>${x(MAX_WIN)}</b><small>${t("of the total bet")} · ${money(MAX_WIN)}</small></div>
@@ -132,11 +135,11 @@ const RULES = (() => {
 <section>
   <h4>${t("Game modes")}</h4>
   <table class="modes">
-    <tr><th>${t("Mode")}</th><th>${t("Cost")}</th><th>${t("What you get")}</th></tr>
-    <tr><td>${t("Base game")}</td><td>${x(1)} <em>${money(1)}</em></td><td>${t("One spin. STASH, FRESH POWDER and BLACK DIAMOND trigger naturally from PEAK Tokens and Black Diamond Tokens.")}</td></tr>
+    <tr><th>${t("Mode")}</th><th>${t("Amount")}</th><th>${t("What you get")}</th></tr>
+    <tr><td>${t("Base game")}</td><td>${x(1)} <em>${money(1)}</em></td><td>${t("One spin. DATA DUMP, OUTBREAK and ZERO DAY trigger naturally from Scream Screens and Death Screens.")}</td></tr>
     ${modeRows}
   </table>
-  <p class="fine">${t("All are chosen from the Bonus panel, which shows the exact price at your bet before anything is charged; a buy asks you to confirm. HIGHER CHANCE and AVALANCHE SPIN, once activated, stay on until you turn them off. The max win applies to every mode.")}</p>
+  <p class="fine">${t("All are chosen from the Bonus panel, which shows the exact price at your bet before anything is charged; a buy asks you to confirm. OVERCLOCK and MELTDOWN, once activated, stay on until you turn them off. The max win applies to every mode.")}</p>
 </section>
 
 <section>
@@ -148,38 +151,38 @@ const RULES = (() => {
 <section>
   <h4>${t("Cell multipliers")}</h4>
   <div class="prow"><div class="ptile multi"><span>x8</span><small>CELL</small></div><div class="pname">${t("Cell multipliers")}</div>
-    <div class="ptext">${t(`Every cell has its own multiplier. It starts at x1 and doubles each time a win or a feature hits that cell, up to ${x(CELL_MAX)}. The multiplier belongs to the cell, not the symbol: whatever tumbles into the cell takes it on. A cluster's multiplier is the SUM of the multipliers of its cells that are at x2 or more; if none are, the cluster pays x1. In the base game the cells reset every spin; in FRESH POWDER and BLACK DIAMOND they keep their multipliers for the whole bonus.`)}</div></div>
+    <div class="ptext">${t(`Every cell has its own multiplier. It starts at x1 and doubles each time a win or a feature hits that cell, up to ${x(CELL_MAX)}. The multiplier belongs to the cell, not the symbol: whatever tumbles into the cell takes it on. A cluster's multiplier is the SUM of the multipliers of its cells that are at x2 or more; if none are, the cluster pays x1. In the base game the cells reset every spin; in OUTBREAK and ZERO DAY they keep their multipliers for the whole bonus.`)}</div></div>
 </section>
 
 <section>
   <h4>${t("Feature symbols")}</h4>
-  <p class="fine">${t("Cluster wins always come first: whenever the board holds a cluster, it is paid and the board refills before any feature fires. Only when no cluster is left does the next feature fire: all Ice Bongs together, otherwise one Lift Pass or Gold Lift Pass, otherwise one Lighter (reel by reel, top to bottom). The board refills after each, and is checked for clusters again before the next feature. Feature symbols do not form clusters.")}</p>
-  ${special("ZP", "Lighter", "Lights up its 3x3 area: its own cell and the 8 around it double their multipliers, and the paying symbols there burn - they clear, feeding their doubled multipliers into any cluster they were part of. Tokens keep their place but their cells still double. It does not appear in STASH.", social, t)}
-  ${special("ST", "Lift Pass", "Scratches off one paying symbol that is on the board: every cell holding it doubles and burns, and so does the pass's own cell. In STASH it collects every Bud in its 8 neighbours, adding their values to its own, plus any collector there that activated on an earlier spin; with nothing to collect it is removed, otherwise it stays with its total.", social, t)}
-  ${special("GT", "Gold Lift Pass", "Every paying symbol on the board doubles and burns, and so does the pass's own cell. In STASH it collects every Bud on the whole board, then doubles everything it collected.", social, t)}
-  ${special("GP", "Ice Bong", `The biggest single event - at most one per column. It rolls a multiplier: ${list(PUMP.DUSTING)}, ${list(PUMP.POWDER)}, ${list(PUMP.BLIZZARD)}, or MAX. With a multiplier, every cell in its column gets it and the paying symbols in the column burn. MAX: every cell in the column becomes a MAX cell, and any cluster touching a MAX cell pays the max win. Pumps in different columns fire together. In STASH it rolls ${x(2)} to ${x(64)} and multiplies every Bud in its column and any collector there that has already collected; then it leaves.`, social, t)}
-  ${special("FDA", "Buds", `STASH only. Sticky: green ${list(DROPS.green)}, gold ${list(DROPS.amber)}, red ${list(DROPS.red)}. A drop that grows changes colour: green under x5, gold from x5, red from x50.`, social, t)}
+  <p class="fine">${t("Cluster wins always come first: whenever the board holds a cluster, it is paid and the board refills before any feature fires. Only when no cluster is left does the next feature fire: all Upload Towers together, otherwise one DEL Key or Gold ALL Key, otherwise one Glitch Bomb (reel by reel, top to bottom). The board refills after each, and is checked for clusters again before the next feature. Feature symbols do not form clusters.")}</p>
+  ${special("ZP", "Glitch Bomb", "Blows up its 3x3 area: its own cell and the 8 around it double their multipliers, and the paying symbols there are wiped - they clear, feeding their doubled multipliers into any cluster they were part of. Scatters keep their place but their cells still double. It does not appear in DATA DUMP.", social, t)}
+  ${special("ST", "DEL Key", "Deletes one paying symbol that is on the board: every cell holding it doubles and is wiped, and so is the key's own cell. In DATA DUMP it collects every Data Chip in its 8 neighbours, adding their values to its own, plus any collector there that activated on an earlier spin; with nothing to collect it is removed, otherwise it stays with its total.", social, t)}
+  ${special("GT", "Gold ALL Key", "Select all, delete: every paying symbol on the board doubles and is wiped, and so is the key's own cell. In DATA DUMP it collects every Data Chip on the whole board, then doubles everything it collected.", social, t)}
+  ${special("GP", "Upload Tower", `The biggest single event - at most one per column. Its upload beam comes down the whole column and rolls a multiplier: ${list(PUMP.LOW)}, ${list(PUMP.MID)}, ${list(PUMP.HIGH)}, or MAX. With a multiplier, every cell in its column gets it and the paying symbols in the column are wiped. MAX: every cell in the column becomes a MAX cell, and any cluster touching a MAX cell pays the max win. Towers in different columns fire together. In DATA DUMP it rolls ${x(2)} to ${x(64)} and multiplies every Data Chip in its column and any collector there that has already collected; then it leaves.`, social, t)}
+  ${special("FDA", "Data Chips", `DATA DUMP only. Sticky: green ${list(DROPS.green)}, amber ${list(DROPS.amber)}, red ${list(DROPS.red)}. A chip that grows changes colour: green under x5, amber from x5, red from x50.`, social, t)}
 </section>
 
 <section>
   <h4>${t("Scatters")}</h4>
-  ${special("BS", "PEAK Token", "Appears anywhere. Exactly 3 in the base game (with no Black Diamond Token) start STASH; 4 or more start FRESH POWDER. Together with a Black Diamond Token, any 3 or more tokens start BLACK DIAMOND. During FRESH POWDER and BLACK DIAMOND, 3 or more on the board a free spin ends on add 5 free spins; in STASH, each one that lands adds 5 spins to the spin gauge. It does not form clusters and has no value of its own.", social, t)}
-  ${special("DS", "Black Diamond Token", "Darker and rare. 3 in the base game (or in a HIGHER CHANCE spin) start BLACK DIAMOND, and so do 3 or more tokens of both kinds together (unless 4 or more of them are PEAK Tokens: that is FRESH POWDER). It does not form clusters and has no value of its own.", social, t)}
+  ${special("BS", "Scream Screen (FS)", "Appears anywhere. Exactly 3 in the base game (with no Death Screen) start DATA DUMP; 4 or more start OUTBREAK. Together with a Death Screen, any 3 or more scatters start ZERO DAY. During OUTBREAK and ZERO DAY, 3 or more on the board a free spin ends on add 5 free spins; in DATA DUMP, each one that lands adds 5 spins to the signal meter. It does not form clusters and has no value of its own.", social, t)}
+  ${special("DS", "Death Screen (XFS)", "Darker and rare. 3 in the base game (or in an OVERCLOCK spin) start ZERO DAY, and so do 3 or more scatters of both kinds together (unless 4 or more of them are Scream Screens: that is OUTBREAK). It does not form clusters and has no value of its own.", social, t)}
 </section>
 
 <section>
   <h4>${t("Bonuses")}</h4>
-  <p><b>STASH</b> — ${t("Exactly 3 PEAK Tokens and no Black Diamond Token, or bought. A Bud collection game with a spin gauge that counts your spins left; no cell multipliers. It starts with 3 spins. Every spin uses one, and any spin that lands something new (a drop or a feature) sets it back to 3 if it was lower. A PEAK Token can land in an empty cell: it adds 5 spins on top, then leaves. The bonus ends when no spins are left. At the end you win the total of every drop left plus every collector's total, times the bet, capped at the max win.")}</p>
-  <p><b>FRESH POWDER</b> — ${t("4 or more PEAK Tokens, or bought. 10 free spins of the base game with sticky cell multipliers: a cell that reached x8 keeps x8 into the next spin and keeps growing.")}</p>
-  <p><b>BLACK DIAMOND</b> — ${t("3 Black Diamond Tokens, or 3 or more tokens of both kinds together (such as 2 PEAK Tokens and 1 Black Diamond Token), or bought. 10 free spins with sticky cell multipliers, every cell starting at x4, and Ice Bongs landing far more often. The biggest bonus in the game.")}</p>
-  <p>${t("Re-triggers: in FRESH POWDER and BLACK DIAMOND, a free spin that ends with 3 or more PEAK Tokens on the board adds 5 free spins (up to 60 free spins in all). In STASH, every PEAK Token that lands adds 5 spins to the spin gauge. No bonus can start inside another.")}</p>
+  <p><b>DATA DUMP</b> — ${t("Exactly 3 Scream Screens and no Death Screen, or bought. A Data Chip collection game with a signal meter that counts your spins left; no cell multipliers. It starts with 3 spins. Every spin uses one, and any spin that lands something new (a chip or a feature) sets it back to 3 if it was lower. A Scream Screen can land in an empty cell: it adds 5 spins on top, then leaves. The bonus ends when no spins are left. At the end you win the total of every chip left plus every collector's total, times the bet, capped at the max win.")}</p>
+  <p><b>OUTBREAK</b> — ${t("4 or more Scream Screens, or bought. 10 free spins of the base game with sticky cell multipliers: a cell that reached x8 keeps x8 into the next spin and keeps growing.")}</p>
+  <p><b>ZERO DAY</b> — ${t("3 Death Screens, or 3 or more scatters of both kinds together (such as 2 Scream Screens and 1 Death Screen), or bought. 10 free spins with sticky cell multipliers, every cell starting at x4, and Upload Towers landing far more often. The biggest bonus in the game.")}</p>
+  <p>${t("Re-triggers: in OUTBREAK and ZERO DAY, a free spin that ends with 3 or more Scream Screens on the board adds 5 free spins (up to 60 free spins in all). In DATA DUMP, every Scream Screen that lands adds 5 spins to the signal meter. No bonus can start inside another.")}</p>
   <p class="fine">${t("Bonuses are played at the bet of the triggering spin. Every round is decided in full the moment it is placed: if the connection drops, reload the game and the round is settled and paid.")}</p>
 </section>
 
 <section>
   <h4>${t("Jackpots")}</h4>
   <p>${t("Four fixed jackpots sit beside the board: MINI " + x(10) + ", MINOR " + x(50) + ", MAJOR " + x(250) + " and GRAND " + x(2500) + " the total bet. They are fixed prizes, not shared pools, and every round is independent.")}</p>
-  <p>${t("On any spin a ? can drop onto the board - rarely in the base game, more often in the bonuses (every free spin of FRESH POWDER and BLACK DIAMOND and every STASH spin has its own chance). It covers a cell without changing the symbol under it. When the spin's wins and features have played out, the jackpot bar spins and stops on one jackpot, which is paid at once and added to the spin's win.")}</p>
+  <p>${t("On any spin a ? can drop onto the board - rarely in the base game, more often in the bonuses (every free spin of OUTBREAK and ZERO DAY and every DATA DUMP spin has its own chance). It covers a cell without changing the symbol under it. When the spin's wins and features have played out, the jackpot bar spins and stops on one jackpot, which is paid at once and added to the spin's win.")}</p>
   <p class="fine">${t("MINI is the most likely, MINOR rarer, MAJOR rarer still and GRAND very rare. In the base game a ? pays a jackpot in about 1 spin in 400. Jackpot prizes count toward the max win of " + x(MAX_WIN) + ".")}</p>
 </section>
 
@@ -188,8 +191,8 @@ const RULES = (() => {
   <table class="guide">
     <tr><td><b>${t("Spin")}</b></td><td>${t("The round arrow button at the right of the bar. Plays one round at the current bet; the spacebar does the same. While a round plays the button is locked, so a round can never be started twice; click the board to hurry the round along (every winning cluster is still shown in full).")}</td></tr>
     <tr><td><b>− / +</b></td><td>${t("Lowers or raises the bet through every level offered by the server. The Bonus panel has its own − / + for the same bet.")}</td></tr>
-    <tr><td><b>${t("Bonus")}</b></td><td>${t("Opens the Bonus panel: buy a bonus (STASH, FRESH POWDER, BLACK DIAMOND) or turn on a special spin (HIGHER CHANCE, AVALANCHE SPIN). The total charge is shown before you confirm; a special spin stays on - the bar shows its price a spin - until you turn it off on its card or the pill over the bar. The ✕ closes the panel.")}</td></tr>
-    <tr><td><b>${t("Auto")}</b></td><td>${t("The play arrow button. Plays a chosen number of rounds one after another at the current bet (with HIGHER CHANCE or AVALANCHE SPIN on, at that spin's price). You confirm the number and the price a round before it starts; press it again to stop. It also stops when the balance can't cover the next round.")}</td></tr>
+    <tr><td><b>${t("Bonus")}</b></td><td>${t("Opens the Bonus panel: buy a bonus (DATA DUMP, OUTBREAK, ZERO DAY) or turn on a special spin (OVERCLOCK, MELTDOWN). The total charge is shown before you confirm; a special spin stays on - the bar shows its price a spin - until you turn it off on its card or the pill over the bar. The ✕ closes the panel.")}</td></tr>
+    <tr><td><b>${t("Auto")}</b></td><td>${t("The play arrow button. Plays a chosen number of rounds one after another at the current bet (with OVERCLOCK or MELTDOWN on, at that spin's price). You confirm the number and the price a round before it starts; press it again to stop. It also stops when the balance can't cover the next round.")}</td></tr>
     <tr><td><b>${t("Rapid")}</b></td><td>${t("The lightning bolt button. Shortens the reel spin and win animations. Results are unaffected.")}</td></tr>
     <tr><td><b>${t("Info")}</b></td><td>${t("The three-line button. Opens this page: the rules, the paytable and your recent rounds.")}</td></tr>
     <tr><td><b>${t("Audio")}</b></td><td>${t("The speaker button. Opens the Sound and Music volume sliders. Slide one all the way left to silence it; with both at zero every sound in the game is off. Levels are remembered on this device.")}</td></tr>
@@ -203,5 +206,13 @@ const RULES = (() => {
     return html;
   }
 
-  return { render, T, PAYS, TIERS, NAMES, RTP, MAX_WIN };
+  /** The restricted words left in a piece of text (social-mode QA): [] when it is clean. */
+  function restricted(text) {
+    const out = [];
+    const re = new RegExp(RESTRICTED.source, "gi");
+    for (let m; (m = re.exec(String(text))); ) out.push(m[0]);
+    return out;
+  }
+
+  return { render, T, restricted, PAYS, TIERS, NAMES, RTP, MAX_WIN };
 })();

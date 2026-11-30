@@ -53,3 +53,10 @@ art/highpeaks/yeti/rig_build/renders/
 art/highpeaks/yeti/rig_build/runtime/
 art/highpeaks/yeti/rig_build/qa_arms/
 art/highpeaks/yeti/rig_build/yeti_rigify.blend
+
+# SCREAMWARE: working files rebuilt by tools/screamware (split.py, blender/stickrig.py, pack_sym.py, qa_shots.py, sfx/gen.py)
+art/screamware/renders/
+art/screamware/final/
+art/screamware/parts/
+art/screamware/qa/
+art/screamware/sfx_raw/
