@@ -60,3 +60,9 @@ art/screamware/final/
 art/screamware/parts/
 art/screamware/qa/
 art/screamware/sfx_raw/
+
+# lobby poster working files (rebuilt by tools/screamware/up4.py + the Blender rig; poster.py needs them locally)
+art/screamware/poster/H1_hi/
+art/screamware/poster/stickers/
+art/screamware/poster/_*
+art/screamware/poster/fg_raw_f12.png
