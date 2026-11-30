@@ -351,6 +351,22 @@ const LAND_PITCH = { H1: 1, H3: .84, H2: .86, L5: 1.08, H4: 1, L3: .9, BS: .8, D
      '    display: none; }   /* (SCREAMWARE: no board round them - each jackpot is a pop-up window of its own) */'),
     ('    background: url("assets/scene/layers/spr_flag.webp") 99.25% 30.25% / 8.96% auto no-repeat; filter: saturate(.85); }',
      '    display: none; }   /* (SCREAMWARE: no flag) */'),
+    # ---------------------------------------------------------------- the burst canvas is wiped in its OWN pixels
+    # (owner, 2026-11-30, every game of the family: "explosion particles seem to just stay and not disappear at the
+    # end of animations"). The canvas draws under a scale of device px per CSS px; clearRect(0, 0, width, height)
+    # under that scale reaches only width x scale, so with devicePixelRatio below 1 (a zoomed-out browser) the right
+    # and bottom strips were never wiped and every piece that crossed them stayed. tools/screamware/qa_burst_wipe.py
+    ('ctx.clearRect(0, 0, shardCanvas.width, shardCanvas.height);', 'shardWipe();', 2),
+    ('function burstStep() {\n',
+     "// The wipe must be in the canvas's own pixels: the context is scaled by device px per CSS px (shardLayer), and a\n"
+     "// clearRect under that scale stops short of the canvas's right and bottom edges whenever the scale is below 1 -\n"
+     '// what was drawn there stayed on screen after the burst was over.\n'
+     'function shardWipe() {\n'
+     '  const c = shardCtx;\n'
+     '  if (!c || !shardCanvas) return;\n'
+     '  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, shardCanvas.width, shardCanvas.height); c.restore();\n'
+     '}\n'
+     'function burstStep() {\n'),
 ]
 
 # ============================================================================ index.html: whole blocks (start marker, end marker, new)

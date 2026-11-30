@@ -97,6 +97,8 @@ music, mono effects, win clips on demand) is NOT in High Peaks and so not here y
 
 `tools/screamware/qa_shots.py OUT SCENARIO [WxH] [device]` photographs moments of the real game in headless Chrome
 (intro, scene, menu, rules, bigwin, beam, popups, scenes, spins N, buy MODE, replay1005, watcher).
+`tools/screamware/qa_burst_wipe.py [scale ...]` checks that nothing of a burst is left on the burst canvas once it is over,
+at browser zooms below and above 1 (the canvas is wiped in its own pixels, `shardWipe`).
 
 ## Sound
 
