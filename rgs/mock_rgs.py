@@ -30,7 +30,7 @@ GAME = os.path.join(ROOT, "math-sdk", "games", "highpeaks")
 PUBLISH = os.path.join(GAME, "library", "publish_files")
 CACHE = os.path.join(GAME, "library", "beta_cache")
 
-PORT = 8755
+PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8855
 UNIT = 1_000_000
 ID_RE = re.compile(rb'"id":\s*(\d+)')
 
