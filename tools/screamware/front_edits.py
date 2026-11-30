@@ -459,6 +459,86 @@ INDEX_AFTER = [
      '({ FDG: "#B8FF1F", FDA: "#FFB31F", FDR: "#FF3B2F" })[fdArt(f.value)] : "#FFE312");'),
 ]
 
+# ---------------------------------------------------------------- owner, 2026-11-30 (on the finished text)
+# "let all the buttons be used during spins and make the bonus buy hud and the info hud pause the game":
+#   * the bet buttons choose the NEXT round's bet (selBet); a round in play keeps the bet it was staked at
+#     (state.roundBet) - every win it shows is worked out from bet(), so that must not move under it;
+#   * auto play, Bonus Buy and the bet answer while a round plays (not in a replay, not before the page is connected);
+#   * the Bonus Buy panel and the game info page PAUSE the round: its outcome was fixed when it was staked, only its
+#     telling waits (hold() / delay() wait at Pause.gate()); a buy confirmed meanwhile starts when that round is over.
+INDEX_AFTER += [
+    ('const bet = () => state.bets[state.betIdx] || 0;',
+     '// (owner, 2026-11-30: every button works while a round plays) The bet buttons choose the NEXT round\'s bet; a round in\n'
+     '// play keeps the bet it was staked at (state.roundBet, playRound) - every win it shows is worked out from it (cents()).\n'
+     'const selBet = () => state.bets[state.betIdx] || 0;\n'
+     'const bet = () => (state.playing && state.roundBet) || selBet();'),
+    ('const modeOpen = (mode, b = bet()) =>', 'const modeOpen = (mode, b = selBet()) =>'),
+    ('textContent = T(`${fmt(MODE_COST[m] * bet())} a spin`);', 'textContent = T(`${fmt(MODE_COST[m] * selBet())} a spin`);'),
+    ('cost = MODE_COST[o.mode], price = cost * bet();', 'cost = MODE_COST[o.mode], price = cost * selBet();'),
+    ('$("bonusBetVal").textContent = fmt(bet());', '$("bonusBetVal").textContent = fmt(selBet());'),
+    ('$("autoBet").textContent = fmt(bet() * (MODE_COST[m] || 1))', '$("autoBet").textContent = fmt(selBet() * (MODE_COST[m] || 1))'),
+    ('JSON.stringify({ s: RGS.sessionID, v: bet() })', 'JSON.stringify({ s: RGS.sessionID, v: selBet() })'),
+    ('shown = bet() * (MODE_COST[act] || 1);', 'shown = selBet() * (MODE_COST[act] || 1);'),
+    ('  state.playing = true; state.skip = false; state.mode = mode;\n  setButtons(false);',
+     '  state.roundBet = selBet();   // the bet this round is staked at, whatever the bet buttons do meanwhile\n'
+     '  state.playing = true; state.skip = false; state.mode = mode;\n  setButtons(false);'),
+    ('  state.playing = false; state.skip = false;\n  setButtons(true);\n  return ok;',
+     '  state.playing = false; state.skip = false; state.roundBet = 0;\n'
+     '  document.body.classList.remove("paused");\n'
+     '  setButtons(true);\n'
+     '  refreshBet();   // the bar, the jackpots and the prices now speak for the bet that was chosen meanwhile\n'
+     '  return ok;'),
+    ('  $("autoBtn").disabled = !(on || state.auto > 0);\n'
+     '  $("bonusBtn").disabled = !on;   // the panel itself gates what is affordable\n'
+     '  $("betUp").disabled = !on || state.betIdx >= state.bets.length - 1;\n'
+     '  $("betDown").disabled = !on || state.betIdx <= 0;\n',
+     '  // (owner, 2026-11-30: "let all the buttons be used during spins") Only a page with no round to play - not connected\n'
+     '  // yet, a replay - greys them: while a round plays, auto play, Bonus Buy and the bet all answer.\n'
+     '  const live = on || (state.playing && !REPLAY);\n'
+     '  $("autoBtn").disabled = !(live || state.auto > 0);\n'
+     '  $("bonusBtn").disabled = !live;   // the panel itself gates what is affordable\n'
+     '  $("betUp").disabled = !live || state.betIdx >= state.bets.length - 1;\n'
+     '  $("betDown").disabled = !live || state.betIdx <= 0;\n'),
+    ('function openBonus() {\n  if (REPLAY || !RGS.state.authenticated || state.playing) return;',
+     'let bonusBack = null;   // the music that was playing when the panel came up (a bonus round\'s, mid-round)\n'
+     'function openBonus() {\n  if (REPLAY || !RGS.state.authenticated) return;   // (2026-11-30) open mid-round too: it pauses the round'),
+    ('  musicTo("menu", .8);\n  bshopArmed = null;',
+     '  if (music.want !== "menu") bonusBack = music.want;\n  musicTo("menu", .8);\n  Pause.set("bonus", true);\n  bshopArmed = null;'),
+    ('  if (music.want === "menu") musicTo("base", 1.2);   // the base game\'s loop picks up where it left off\n'
+     '  showMenu($("bonusWrap"), false);',
+     '  if (music.want === "menu") musicTo(bonusBack || "base", 1.2);   // the loop that was playing picks up where it left off\n'
+     '  showMenu($("bonusWrap"), false);\n'
+     '  Pause.set("bonus", false);'),
+    ('  playRound(o.mode);\n}\nfunction paintBonus() {',
+     '  buyRound(o.mode);\n}\n'
+     '// A buy confirmed while a round is still playing (the panel paused it) starts when that round is over: one round at a\n'
+     '// time, and the price was already shown and confirmed.\n'
+     'async function buyRound(mode) {\n'
+     '  while (state.playing) await new Promise(r => setTimeout(r, 120));\n'
+     '  return playRound(mode);\n'
+     '}\n'
+     'function paintBonus() {'),
+    ('    showMenu(wrap, on);\n    document.body.classList.toggle("menu-open", on);',
+     '    showMenu(wrap, on);\n    Pause.set("info", on);   // (2026-11-30) the game info page pauses a round in play\n'
+     '    document.body.classList.toggle("menu-open", on);'),
+    ('function delay(ms) {\n  return new Promise(r => setTimeout(r, ms * tempo()));\n}',
+     '// PAUSE (owner, 2026-11-30): while the Bonus Buy panel or the game info page is up, a round in play stops where it\n'
+     '// is. Its outcome was fixed when it was staked, so only its telling waits: every step of a round goes through hold()\n'
+     '// or delay(), and both wait here until the panel is gone. What is already moving (a tile mid-fall, a clip) finishes.\n'
+     'const Pause = {\n'
+     '  why: new Set(), waiting: [],\n'
+     '  set(key, on) {\n'
+     '    if (on) this.why.add(key); else this.why.delete(key);\n'
+     '    document.body.classList.toggle("paused", this.why.size > 0 && !!state.playing);\n'
+     '    if (!this.why.size) { const w = this.waiting; this.waiting = []; w.forEach(r => r()); }\n'
+     '  },\n'
+     '  gate() { return this.why.size ? new Promise(r => this.waiting.push(r)) : undefined; },\n'
+     '};\n'
+     'function delay(ms) {\n  return new Promise(r => setTimeout(r, ms * tempo())).then(() => Pause.gate());\n}'),
+    ('const hold = ms => new Promise(r => setTimeout(r, ms * tempo()));',
+     'const hold = ms => new Promise(r => setTimeout(r, ms * tempo())).then(() => Pause.gate());'),
+]
+
 # ============================================================================ rules.js
 RULES = [
     ('''    H1: "Skis", H2: "Stash Jar", H3: "Snowboard", H4: "Ski Goggles",

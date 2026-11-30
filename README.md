@@ -123,3 +123,19 @@ About $1.48 of images and $0.59 of sound in all.
 | Tools | `tools/screamware/` (this game), `tools/highpeaks/`, `tools/music/` (inherited). |
 
 Design and rules: [DESIGN.md](DESIGN.md) (High Peaks' and Falcos' design; every rule applies under the names above).
+
+## Owner's notes of 2026-11-30 (after the first Engine build)
+
+- **The spin's glow stays inside the window.** Every spin flashed a soft glow round the OUTSIDE of the board's box
+  (`.board::after`, an outer box-shadow, ~24 px past the frame): beyond the pop-up window's ink border it read as a
+  glitch. It is an inset glow on the glass inside the frame's opening now, under the frame picture; a win's
+  `.frameglow` is inset too (`tools/screamware/front_pass.css`, last block).
+- **Every button answers while a round plays** (`setButtons`): auto play, Bonus Buy and the bet. The bet buttons choose
+  the NEXT round's bet (`selBet()`); a round in play keeps the bet it was staked at (`state.roundBet`, read by `bet()`),
+  because every win it shows is worked out from it. Not in a replay, and not before the page is connected.
+- **The Bonus Buy panel and the game info page pause a round in play** (`Pause`): the outcome was fixed when the round
+  was staked, so only its telling waits - `hold()` and `delay()`, which every step of a round goes through, wait at
+  `Pause.gate()` until the panel is gone; what is already moving finishes. A buy confirmed meanwhile starts when that
+  round is over (`buyRound`). Nothing in Engine's published requirements or our review notes forbids pausing the
+  presentation; no explicit rule either way was found.
+- All three are edits in `tools/screamware/front_edits.py` (`INDEX_AFTER +=`), applied by `reskin_front.py`.

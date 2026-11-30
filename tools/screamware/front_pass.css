@@ -181,3 +181,13 @@
   html.mob .fbox, html.mob .fbox .ficon::before, html.mob .fbox .ficon img { animation: none !important; }
   html.mob #framelogo, html.mob .fbox .ficon img, html.mob .features .ftitle, html.mob .bonusintro .blogo, html.mob #bonusWrap .bclogo, html.mob .modesplash img { filter: none; }
   @media (prefers-reduced-motion: reduce) { .fbox, .jp.won { animation: none !important; } }
+
+/* ---------- owner, 2026-11-30: the spin's glow stays INSIDE the window ----------
+   Every spin the board pops and a soft glow flashed round the OUTSIDE of its box (.board::after, an outer box-shadow):
+   past the frame's ink border it read as a glitch. It is the same flash now, on the glass inside the frame's opening
+   (the opening's own insets, as .frameglow uses), drawn under the frame picture so nothing can show beyond it. */
+.board::after { inset: auto; left: var(--bpx); right: var(--bpx); top: var(--bpt); bottom: var(--bpb); z-index: 2;
+  box-shadow: inset 0 0 38px rgba(184, 255, 31, .5); }
+.frameglow { box-shadow: inset 0 0 30px var(--flash, #B8FF1F); }   /* a win's flash too: no glow past the opening */
+/* a round paused by the Bonus Buy panel or the game info page: the Spin button rests */
+body.paused #spinBtn { opacity: .55; }
