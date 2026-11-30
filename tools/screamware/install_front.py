@@ -15,7 +15,7 @@ Steps
            inserted where its title bar and status bar are plain (mirrored repeats, so no seam), transparent ones in
            the opening - to the icon grid's real shape; logo.webp
   ui       board backing, bonus button, jackpot windows, the "?", the signal gauge, DATA DUMP's cell, the intro card,
-           banner / amount / splash plates, the win burst sheet, the Watcher's faces, the cursor
+           banner / amount / splash plates, the win burst sheet, the cursor
   type     the win titles and mode logos (cut from the generated sheets r3_titles / r3_modes / r3_outbreak), the win
            numerals (comic shout digits, drawn here) and the ransom-note alphabet (drawn here)
   menu     the five Bonus Buy cards (made from the scene plates and the sticker cuts)

@@ -35,7 +35,7 @@ generated piece's score, round by round, in [art/screamware/QA.md](art/screamwar
 | FDG / FDA / FDR | Buds | **Data Chips** |
 | H1-H4 | Skis, Stash Jar, Snowboard, Goggles | The Screamer, Brain in a Jar, The Reaper, Chatter Teeth |
 | L1-L5 | Cocoa, Joint, Brownie, Beanie, Pizza | Floppy Disk, Pixel Ghost, Pixel Skull, CCTV Camera, Hourglass |
-| the yeti | a rigged character | **The Watcher**: a TV whose screen is a face that reacts to the round (`frontend/watcher.js`) |
+| the yeti | a rigged character | nobody: the Watcher (a TV with a face) stood there until the owner had it taken out, 2026-11-30 |
 
 ## Play it locally
 
@@ -81,7 +81,7 @@ are (`art/screamware/rigs/<ID>_hit.blend`).
 `tools/screamware/reskin_front.py` MAKES `frontend/index.html` and `frontend/rules.js` from High Peaks' (commit
 2eb3e5e) by exact-string edits (`front_edits.py`, `front_pass.css`), so it documents every change - edit those, not
 the outputs. `tools/screamware/install_front.py` builds everything else in `frontend/assets` (scenes, the widened
-window frame, jackpot pop-up windows, cards, lettering, the Watcher's faces) from `art/screamware/raw` and code
+window frame, jackpot pop-up windows, cards, lettering) from `art/screamware/raw` and code
 (`zinekit.py`, `front_ui.py`, `front_type.py`). New scripts:
 
 | file | what |
@@ -89,14 +89,13 @@ window frame, jackpot pop-up windows, cards, lettering, the Watcher's faces) fro
 | `frontend/glitchfx.js` | `GlitchFX.burst / blocks / popups / wipe / scanlines / haunt`: colour-split tears, pixel blocks, the cascade of joke error windows on big wins, torn-strip and halftone wipes between scenes |
 | `frontend/scenelife.js` | the scenes' life, inside the picture: hacked windows and the billboard flicker and flash, monitors roll, MELTDOWN's lightning |
 | `frontend/uplink.js` | the Upload Tower's beam (was `icebong.js`) |
-| `frontend/watcher.js` | the Watcher's six faces and its glitch between them (was the yeti's rig) |
 
-A phone (`window.MOBILE`, `html.mob`) gets the cheap versions only: no scene canvas, a still Watcher, no filters or
+A phone (`window.MOBILE`, `html.mob`) gets the cheap versions only: no scene canvas, no filters or
 blend modes, nothing moving at rest. The deeper phone work the sister games got after their iPhone reviews (streamed
 music, mono effects, win clips on demand) is NOT in High Peaks and so not here yet.
 
 `tools/screamware/qa_shots.py OUT SCENARIO [WxH] [device]` photographs moments of the real game in headless Chrome
-(intro, scene, menu, rules, bigwin, beam, popups, scenes, spins N, buy MODE, replay1005, watcher).
+(intro, scene, menu, rules, bigwin, beam, popups, scenes, spins N, buy MODE, replay1005).
 `tools/screamware/qa_burst_wipe.py [scale ...]` checks that nothing of a burst is left on the burst canvas once it is over,
 at browser zooms below and above 1 (the canvas is wiped in its own pixels, `shardWipe`).
 

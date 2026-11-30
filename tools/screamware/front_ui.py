@@ -365,20 +365,6 @@ def winburst():
     return size
 
 
-def watcher():
-    """the Watcher's six faces on one canvas each (the set at the same place in all of them: the swap never jumps)"""
-    faces = [I.cut(f"r2_watcher_{i}.png") for i in range(6)]
-    W = max(f.width for f in faces) + 8
-    H = max(f.height for f in faces) + 8
-    for i, f in enumerate(faces):
-        im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        im.alpha_composite(f, ((W - f.width) // 2, H - 4 - f.height))        # feet on one line
-        save_webp(im, os.path.join(FE, "watcher", f"face_{i}.webp"), q=90)
-    json.dump({"w": W, "h": H, "faces": {"idle": 0, "anticipation": 1, "win": 2, "big_win": 3, "bonus": 4, "lose": 5, "glance": 5},
-               "screen": [.19, .245, .80, .66]}, open(os.path.join(FE, "watcher", "watcher.json"), "w"))
-    print(f"  watcher faces {W}x{H}")
-
-
 def ui():
     print("ui")
     print("  board_bg", kb(board_bg()))
@@ -389,7 +375,6 @@ def ui():
     cards()
     plates_small()
     print("  winburst", kb(winburst()))
-    watcher()
     cur = I.cut("r2_chip_sheet_5.png")
     cur = cur.resize((170, round(170 * cur.height / cur.width)), Image.LANCZOS)
     save_webp(cur, os.path.join(FE, "ui", "cursor.webp"), q=90)

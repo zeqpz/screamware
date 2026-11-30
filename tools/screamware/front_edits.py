@@ -9,7 +9,7 @@ INDEX = [
      '<script>\n'
      '// The phone tier (the sister games\' test, zeqpz/poweroutage): every phone and tablet - WebKit on iOS, touch Android,\n'
      '// small touch screens - and the lobby\'s own word for it (device=mobile). High Peaks had no such switch; SCREAMWARE\'s\n'
-     '// new visuals all read it: no scene canvas (scenelife.js), a still Watcher (watcher.js), only the cheap glitches\n'
+     '// new visuals all read it: no scene canvas (scenelife.js), only the cheap glitches\n'
      '// (glitchfx.js), the upload beam without its glow (uplink.js). ?mobile=1 / ?mobile=0 force it either way (QA).\n'
      'window.MOBILE = (() => {\n'
      '  const p = new URLSearchParams(location.search), q = p.get("mobile");\n'
@@ -34,14 +34,14 @@ INDEX = [
      '      <div class="jp mini" data-lvl="mini" role="img" aria-label="Mini"><b class="jpv"></b></div>\n'),
     ('<img id="framelogo" src="assets/logo.webp" alt="High Peaks" draggable="false">',
      '<img id="framelogo" src="assets/logo.webp" alt="SCREAMWARE" draggable="false">'),
-    ('  <div class="yetibox" id="yetiBox" aria-hidden="true" hidden></div>',
-     '  <div class="watchbox" id="watcherBox" aria-hidden="true" hidden></div>'),
+    # (2026-11-30: no character stands by the board - the Watcher TV that took the yeti's place was taken out)
+    ('  <div class="yetibox" id="yetiBox" aria-hidden="true" hidden></div>\n', ''),
     ('<span class="fslbl">Stash total</span><div class="fswin fuelnum" id="fuelNum" aria-label="Stash total"></div>',
      '<span class="fslbl">Data total</span><div class="fswin fuelnum" id="fuelNum" aria-label="Data total"></div>'),
     ('<script src="scenefx.js"></script>\n<script src="skyfx.js"></script>\n<script src="layers.js"></script>\n<script src="icebong.js"></script>\n'
      '<script src="boardgl.js"></script>\n<script src="hudfit.js"></script>\n<script src="charrig.js"></script>\n<script src="yeti.js"></script>\n',
      '<script src="scenelife.js"></script>\n<script src="uplink.js"></script>\n<script src="glitchfx.js"></script>\n'
-     '<script src="boardgl.js"></script>\n<script src="hudfit.js"></script>\n<script src="watcher.js"></script>\n'),
+     '<script src="boardgl.js"></script>\n<script src="hudfit.js"></script>\n'),
 
     # ---------------------------------------------------------------- names
     ('''  H1:  { label: "SKIS",    sub: "",   cls: "high", img: "assets/flat/H1.webp" },
@@ -138,7 +138,7 @@ const LAND_PITCH = { H1: 1, H3: .84, H2: .86, L5: 1.08, H4: 1, L3: .9, BS: .8, D
     ('    if (window.SceneFX) SceneFX.surge();\n    await banner("MAX WIN",',
      '    if (window.SceneLife) SceneLife.surge(700);\n    if (window.GlitchFX) { GlitchFX.burst(null, 420, 2.4); GlitchFX.popups(10); }\n    await banner("MAX WIN",'),
     ('    charReact("bonus");   // the yeti\'s wild one\n    if (window.SceneFX) SceneFX.surge();\n    sfx("bonusTrigger");\n    tick(`<b>${ev.symbol === "DS" ? "BLACK DIAMOND" : "FRESH POWDER"}</b> — ${ev.totalFs} free spins`);',
-     '    charReact("bonus");   // the Watcher\'s mind is blown\n    if (window.SceneLife) SceneLife.surge(600);\n    if (window.GlitchFX) { GlitchFX.burst(null, 380, 2); GlitchFX.popups(4); }\n    sfx("bonusTrigger");\n    tick(`<b>${ev.symbol === "DS" ? "ZERO DAY" : "OUTBREAK"}</b> — ${ev.totalFs} free spins`);'),
+     '    charReact("bonus");\n    if (window.SceneLife) SceneLife.surge(600);\n    if (window.GlitchFX) { GlitchFX.burst(null, 380, 2); GlitchFX.popups(4); }\n    sfx("bonusTrigger");\n    tick(`<b>${ev.symbol === "DS" ? "ZERO DAY" : "OUTBREAK"}</b> — ${ev.totalFs} free spins`);'),
     ('      Cam.trigger(cells);\n      if (window.SceneFX) SceneFX.surge();\n      sfx("bonusTrigger");\n      boardFlash("fs");\n      await hold(1400);',
      '      Cam.trigger(cells);\n      charReact("bonus");\n      if (window.SceneLife) SceneLife.surge(600);\n      if (window.GlitchFX) { GlitchFX.burst(null, 380, 2); GlitchFX.popups(4); }\n      sfx("bonusTrigger");\n      boardFlash("fs");\n      await hold(1400);'),
     ('      if (kind === "fillup") fillBegin();\n      if (kind === "premium") Scene.to("zombie");',
@@ -253,7 +253,7 @@ const LAND_PITCH = { H1: 1, H3: .84, H2: .86, L5: 1.08, H4: 1, L3: .9, BS: .8, D
 
     # ---------------------------------------------------------------- the scene modules
     ('  if (window.SceneFX && SceneFX.layout) SceneFX.layout();\n  if (window.SkyFX) SkyFX.layout();\n  if (window.Layers) Layers.layout();\n  placeYeti();',
-     '  if (window.SceneLife) SceneLife.layout();\n  placeWatcher();'),
+     '  if (window.SceneLife) SceneLife.layout();'),
     ('if (window.SceneFX) SceneFX.start($("bgwall"));\nif (window.SkyFX) SkyFX.start($("bgwall"));   // High Peaks: clouds, hut smoke and windows, spindrift and snow (no people)\n'
      'if (window.Layers) Layers.start($("bgwall"), $("camfar"));   // the scene in depth: far peaks, clouds, the summit, the lift, the flag; close drifts in the corners',
      '// SCREAMWARE: the scene\'s life is IN the picture (scenelife.js: hacked windows, the billboard, monitors, the moon\'s\n'
@@ -412,33 +412,10 @@ const Scene = (() => {
 
 '''
 
-WATCHER = r'''// THE WATCHER (docs/IDEATION.md section 6): a wood-panel TV whose screen is a face, standing where High Peaks' yeti
-// stood - right of the board on a landscape window (html.railside, #watcherBox), hidden where he was hidden (an
-// upright screen has no room and never loads it). Six drawn faces, swapped through a few frames of glitch
-// (watcher.js): no rig, no canvas; a phone gets a still swap and nothing at idle. charReact hands it the round's
-// moments: anticipation (two scatters down: held until the round answers), win, big_win, bonus, lose.
-// Like the yeti its box lives in #camfar - the layer the plate rides - so it pans, zooms and rolls with the scene
-// on a camera move; it is placed by the board: right of the frame, in the room beside it, its feet on the frame's
-// bottom edge.
-let watcherOn = null;
-function placeWatcher() {
-  const box = $("watcherBox");
-  if (!box || !window.Watcher) return;
-  const room = document.documentElement.classList.contains("railside");
-  box.hidden = !room;
-  const far = $("camfar"), fr = $("paintframe");
-  if (far && box.parentElement !== far) far.appendChild(box);
-  if (room && fr) {
-    const f = fr.getBoundingClientRect(), cs = getComputedStyle(document.documentElement);
-    const fit = parseFloat(cs.getPropertyValue("--fit")) || 1, side = (parseFloat(cs.getPropertyValue("--side")) || 400) * fit;
-    if (f.width > 0) {
-      const wh = Math.min(f.height * .46, side * .9 / .926), ww = wh * .926;
-      Object.assign(box.style, { height: wh.toFixed(1) + "px", width: ww.toFixed(1) + "px", left: (f.right + 4 * fit + (side - ww) / 2).toFixed(1) + "px", top: (f.bottom - wh * 1.02).toFixed(1) + "px" });
-    }
-  }
-  if (room && !watcherOn) watcherOn = Watcher.mount(box);
-}
-let charReact = kind => { if (window.Watcher) Watcher.react(kind); }, charEnter = () => {}, charExit = () => {};
+WATCHER = r'''// No character stands by the board. The Watcher - a TV with a face, right of the board where High Peaks' yeti
+// stood - was taken out on the owner's word, 2026-11-30 ("get rid of the tv"). The round still reports its moments
+// (anticipation, win, big_win, bonus, lose) to charReact; nothing listens.
+let charReact = () => {}, charEnter = () => {}, charExit = () => {};
 '''
 
 INDEX_BLOCKS = [
@@ -616,4 +593,85 @@ RULES = [
     ('''buy a bonus (STASH, FRESH POWDER, BLACK DIAMOND) or turn on a special spin (HIGHER CHANCE, AVALANCHE SPIN).''',
      '''buy a bonus (DATA DUMP, OUTBREAK, ZERO DAY) or turn on a special spin (OVERCLOCK, MELTDOWN).'''),
     ('''(with HIGHER CHANCE or AVALANCHE SPIN on, at that spin's price)''', '''(with OVERCLOCK or MELTDOWN on, at that spin's price)'''),
+]
+
+# ---- 2026-11-30 social mode (Stake's jurisdiction requirements): the wording table says what the sentence said.
+# The word-for-word table left "paying" on the info page and turned "the new board is paid again" into "the new
+# board is won again"; these two edits replace the table and T() with the three-pass version (the same text as
+# High Peaks' rules.js). Check: tools/social_check.py.
+RULES += [
+    (r'''  // Restricted phrase -> replacement, from Stake's jurisdiction-requirements table. Longer
+  // phrases first so "buy bonus" is swapped before "buy" gets a chance at it.
+  const SWEEPS = [
+    ["pay table", "win table"], ["paytable", "win table"], ["payouts", "wins"], ["payout", "win"],
+    ["buying", "getting"], ["gambling", "play"],
+    ["buy bonus", "get bonus"], ["bonus buy", "bonus"], ["total bet", "total play"],
+    ["at the cost of", "for"], ["cost of", "can be played for"], ["pays out", "wins"],
+    ["paid out", "won"], ["pay out", "win"], ["win feature", "play feature"],
+    ["place your bets", "come and play"], ["betting", "playing"], ["bets", "plays"], ["bet", "play"],
+    ["bought", "instantly triggered"], ["buy", "get"], ["purchase", "play"],
+    ["cash", "coins"], ["money", "coins"], ["currency", "token"], ["credit", "balance"],
+    ["wager", "play"], ["gamble", "play"], ["stake", "play amount"],
+    ["pays", "wins"], ["paid", "won"], ["pay", "win"], ["costs", "is played for"], ["cost", "amount"],
+  ];
+''',
+     r'''  // Restricted phrase -> replacement, from Stake's jurisdiction-requirements table
+  // (studio.engine.io/docs/approval-guidelines/jurisdiction-requirements). Three passes, the most specific first,
+  // so that a sentence still says what it said (reviewer, 2026-11-30: "the original context and meaning of each
+  // sentence remain unchanged"):
+  //   SWEEPS_EXACT  a whole label with its own wording: the bonus button's "Buy" (over "Bonus": "buy bonus" is
+  //                 "get bonus" in the table), and a card button with no room for more;
+  //   SWEEPS_SAY    phrases of this game's own copy where a word-for-word swap would change the sentence
+  //                 ("the new board is paid again" is not "the new board is won again"; a bet is a "play amount"
+  //                 wherever it is an amount);
+  //   SWEEPS        Stake's table itself, longer phrases first so "buy bonus" is swapped before "buy" gets at it.
+  const SWEEPS_EXACT = { "buy": "get", "lower the bet": "lower the play" };
+  const SWEEPS_SAY = [
+    ["paying symbols", "win-table symbols"], ["paying symbol", "win-table symbol"],
+    ["is paid again", "is checked for wins again"],
+    ["it is paid and the board refills", "its win is awarded and the board refills"],
+    ["is settled and paid", "is settled and any win is added to your balance"],
+    ["is paid at once", "is awarded at once"], ["pays a jackpot", "awards a jackpot"],
+    ["a buy asks you to confirm", "a bonus asks you to confirm"], ["buy a bonus", "get a bonus"],
+    ["bet too high", "play amount too high"], ["current bet", "current play amount"], ["same bet", "same play amount"],
+    ["your bet", "your play amount"], ["that bet", "that play amount"], ["the bet", "the play amount"],
+  ];
+  const SWEEPS = [
+    ["be awarded to player's accounts", "appear in player's accounts"], ["place your bets", "come and play"],
+    ["at the cost of", "for"], ["cost of", "can be played for"],
+    ["pay table", "win table"], ["paytable", "win table"], ["payouts", "wins"], ["payout", "win"],
+    ["buy bonus", "get bonus"], ["bonus buy", "bonus"], ["total bet", "total play"], ["win feature", "play feature"],
+    ["pays out", "wins"], ["paid out", "won"], ["pay out", "win"],
+    ["buying", "getting"], ["bought", "instantly triggered"], ["buy", "play"], ["purchase", "play"],
+    ["betting", "playing"], ["rebet", "respin"], ["bets", "plays"], ["bet", "play"],
+    ["gambling", "play"], ["gamble", "play"], ["wager", "play"], ["stake", "play amount"],
+    ["cash", "coins"], ["money", "coins"], ["currency", "token"], ["credit", "balance"],
+    ["funds", "balance"], ["fund", "balance"], ["deposit", "get coins"], ["withdraw", "redeem"],
+    ["payer", "winner"], ["paying", "winning"], ["pays", "wins"], ["paid", "won"], ["pay", "win"],
+    ["costs", "is played for"], ["cost", "amount"],
+  ];
+'''),
+    (r'''  function T(text, social) {
+    if (!social) return text;
+    let out = text;
+    for (const [from, to] of SWEEPS) {
+      out = out.replace(new RegExp("\\b" + from + "\\b", "gi"), m => recase(m, to));
+    }
+    return out;
+  }
+''',
+     r'''  const sweep = (text, table) => {
+    let out = text;
+    for (const [from, to] of table) {
+      out = out.replace(new RegExp("\\b" + from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi"), m => recase(m, to));
+    }
+    return out;
+  };
+  function T(text, social) {
+    if (!social) return text;
+    const s = String(text), core = s.trim(), whole = SWEEPS_EXACT[core.toLowerCase()];
+    if (whole) return s.replace(core, recase(core, whole));
+    return sweep(sweep(s, SWEEPS_SAY), SWEEPS);
+  }
+'''),
 ]

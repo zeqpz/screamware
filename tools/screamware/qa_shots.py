@@ -5,14 +5,13 @@ driver Documents/workflow/tools/cdp.py, imported read-only). The mock RGS must b
 
 Scenarios
   intro       the three intro cards (before CLICK TO PLAY)
-  scene       the game at rest (the scene, the frame, the jackpot windows, the Watcher)
+  scene       the game at rest (the scene, the frame, the jackpot windows)
   menu        the Bonus Buy menu open
   rules       the game information page
   win         a board of win amounts and the total win screen's numerals
   beam        the Upload Tower's beam fires in a column (index.html pumpShow), x16
   beammax     the same, MAX
   popups      GlitchFX on its own: a burst, a cascade of pop-ups, both wipes
-  watcher     the Watcher's six faces, and a swap caught mid-glitch
   scenes      every scene in turn (Scene.to): normal, zombie, midnight, nitro, fillup
   spins N     N base spins, a shot after each
   buy MODE    buy a bonus (fillup | premium | midnight) or switch a special spin on (chance | nitro): a shot a second
@@ -81,7 +80,7 @@ def main():
             print("layout:", json.dumps(b.js(
                 "(() => { const r = e => { if (!e) return null; const q = e.getBoundingClientRect(); return [q.left, q.top, q.width, q.height].map(v => Math.round(v)); };"
                 " return { frame: r(document.getElementById('paintframe')), logo: r(document.getElementById('framelogo')), jp: r(document.getElementById('jpBar')),"
-                " watcher: r(document.getElementById('watcherBox')), hud: r(document.querySelector('.hudframe')), bonus: r(document.getElementById('bonusBtn')),"
+                " hud: r(document.querySelector('.hudframe')), bonus: r(document.getElementById('bonusBtn')),"
                 " cell: r(document.querySelector('.cell')), mob: !!window.MOBILE, canvases: document.querySelectorAll('canvas').length, life: !!(window.SceneLife && SceneLife.on),"
                 " cls: document.documentElement.className }; })()")))
         elif scen in ("beam", "beammax"):
@@ -126,12 +125,6 @@ def main():
             b.js("GlitchFX.wipe('dots'); true")
             time.sleep(.16); shot("dots")
             time.sleep(.2); shot("dots")
-        elif scen == "watcher":
-            for kind in ("idle", "anticipation", "win", "big_win", "bonus", "lose"):
-                b.js(f"Watcher.react('{kind}'); true")
-                time.sleep(.09); shot(kind + "_mid")
-                time.sleep(.6); shot(kind)
-            print("watcher:", json.dumps(b.js("Watcher.state()")))
         elif scen == "scenes":
             for name in ("zombie", "midnight", "nitro", "fillup", "normal"):
                 b.js(f"Scene.to('{name}'); true")

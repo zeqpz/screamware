@@ -8,7 +8,7 @@
 <script>
 // The phone tier (the sister games' test, zeqpz/poweroutage): every phone and tablet - WebKit on iOS, touch Android,
 // small touch screens - and the lobby's own word for it (device=mobile). High Peaks had no such switch; SCREAMWARE's
-// new visuals all read it: no scene canvas (scenelife.js), a still Watcher (watcher.js), only the cheap glitches
+// new visuals all read it: no scene canvas (scenelife.js), only the cheap glitches
 // (glitchfx.js), the upload beam without its glow (uplink.js). ?mobile=1 / ?mobile=0 force it either way (QA).
 window.MOBILE = (() => {
   const p = new URLSearchParams(location.search), q = p.get("mobile");
@@ -3645,10 +3645,6 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   .reel.antic::after { border-radius: 3px; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .0) 0 3px, rgba(255, 255, 255, .13) 3px 4px),
     linear-gradient(0deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, .4) 50%, rgba(255, 255, 255, 0) 65%) 0 0 / 100% 260% no-repeat; }
 
-  /* ---------- the Watcher's box (placeWatcher puts it in #camfar, right of the frame) ---------- */
-  .watchbox { display: none; }
-  html.railside .watchbox:not([hidden]) { display: block; position: absolute; z-index: 1; pointer-events: none; }
-  body.features-up .watchbox { visibility: hidden; }
 
   /* ---------- the jackpots: four stacked pop-up windows, MINI.EXE ... GRAND.EXE ----------
      Each .jp is its drawn window (assets/jackpot/plaque_<level>.webp, 640 x 292: the title bar holds its name,
@@ -3802,7 +3798,6 @@ body.paused #spinBtn { opacity: .55; }
     <div class="tally" id="tally">0.00</div>
   </div>
 
-  <div class="watchbox" id="watcherBox" aria-hidden="true" hidden></div>
   <div class="rail">
     <div class="fsline" id="fsCard"><div class="fsplate"><div class="fscount"><span class="fslbl">Free spins</span><b id="fsNow">—</b></div><div class="fswinbox"><span class="fslbl">Bonus win</span><div class="fswin" id="fsWin" aria-label="Bonus win"></div></div></div><div class="fuelrow"><div class="fspins"><span class="fslbl">Spins left<b id="fuelSpins">3</b></span><div class="fgauge" id="fuelGauge" aria-label="Spins left"><i></i><i></i><i></i><img src="assets/fillup/gauge.webp" alt="" draggable="false"></div></div><div class="ftotal"><span class="fslbl">Data total</span><div class="fswin fuelnum" id="fuelNum" aria-label="Data total"></div></div></div></div>
   </div>
@@ -3955,7 +3950,6 @@ body.paused #spinBtn { opacity: .55; }
 <script src="glitchfx.js"></script>
 <script src="boardgl.js"></script>
 <script src="hudfit.js"></script>
-<script src="watcher.js"></script>
 <script>
 "use strict";
 
@@ -7506,7 +7500,7 @@ const handlers = {
     if (!cells.length) return;
     for (const c of cells) { c.classList.add("pulse"); rigPlay(c, "hit"); }
     Cam.trigger(cells, ev.symbol === "DS");
-    charReact("bonus");   // the Watcher's mind is blown
+    charReact("bonus");
     if (window.SceneLife) SceneLife.surge(600);
     if (window.GlitchFX) { GlitchFX.burst(null, 380, 2); GlitchFX.popups(4); }
     sfx("bonusTrigger");
@@ -8655,33 +8649,10 @@ function refreshBet() {
 // any more (tools/falcos/clear_scene.py). The game's reaction hooks stay as no-ops,
 // so the event code can keep cueing them (a later pass can give the scene reactions of its own).
 // (High Peaks, 2026-11-19: the Blender duck that answered them is gone - it was 3D in a flat cartoon game)
-// THE WATCHER (docs/IDEATION.md section 6): a wood-panel TV whose screen is a face, standing where High Peaks' yeti
-// stood - right of the board on a landscape window (html.railside, #watcherBox), hidden where he was hidden (an
-// upright screen has no room and never loads it). Six drawn faces, swapped through a few frames of glitch
-// (watcher.js): no rig, no canvas; a phone gets a still swap and nothing at idle. charReact hands it the round's
-// moments: anticipation (two scatters down: held until the round answers), win, big_win, bonus, lose.
-// Like the yeti its box lives in #camfar - the layer the plate rides - so it pans, zooms and rolls with the scene
-// on a camera move; it is placed by the board: right of the frame, in the room beside it, its feet on the frame's
-// bottom edge.
-let watcherOn = null;
-function placeWatcher() {
-  const box = $("watcherBox");
-  if (!box || !window.Watcher) return;
-  const room = document.documentElement.classList.contains("railside");
-  box.hidden = !room;
-  const far = $("camfar"), fr = $("paintframe");
-  if (far && box.parentElement !== far) far.appendChild(box);
-  if (room && fr) {
-    const f = fr.getBoundingClientRect(), cs = getComputedStyle(document.documentElement);
-    const fit = parseFloat(cs.getPropertyValue("--fit")) || 1, side = (parseFloat(cs.getPropertyValue("--side")) || 400) * fit;
-    if (f.width > 0) {
-      const wh = Math.min(f.height * .46, side * .9 / .926), ww = wh * .926;
-      Object.assign(box.style, { height: wh.toFixed(1) + "px", width: ww.toFixed(1) + "px", left: (f.right + 4 * fit + (side - ww) / 2).toFixed(1) + "px", top: (f.bottom - wh * 1.02).toFixed(1) + "px" });
-    }
-  }
-  if (room && !watcherOn) watcherOn = Watcher.mount(box);
-}
-let charReact = kind => { if (window.Watcher) Watcher.react(kind); }, charEnter = () => {}, charExit = () => {};
+// No character stands by the board. The Watcher - a TV with a face, right of the board where High Peaks' yeti
+// stood - was taken out on the owner's word, 2026-11-30 ("get rid of the tv"). The round still reports its moments
+// (anticipation, win, big_win, bonus, lose) to charReact; nothing listens.
+let charReact = () => {}, charEnter = () => {}, charExit = () => {};
 const charsLoaded = Promise.resolve([]);
 
 /* ---------- fit to screen ---------- */
@@ -8765,7 +8736,6 @@ function fitToScreen() {
 // The scene's overlays follow the plate on every re-fit (scenefx.js also watches #bgwall itself).
 function placeScenery() {
   if (window.SceneLife) SceneLife.layout();
-  placeWatcher();
 }
 addEventListener("resize", fitToScreen);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitToScreen).catch(() => {});

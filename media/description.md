@@ -24,9 +24,6 @@ BONUS ROUNDS
 BONUS BUY AND SPECIAL SPINS
 Buy DATA DUMP, OUTBREAK or ZERO DAY directly, or switch on OVERCLOCK (more bonus chances) or MELTDOWN (every cell preloaded with a multiplier) for a different kind of spin. The total is always shown before you confirm.
 
-THE WATCHER
-An old TV by the board watches every spin and cannot hide what it thinks of yours.
-
 THE NUMBERS
 - 7 reels x 5 rows, cluster pays with tumbles
 - RTP 96.50% in every mode
