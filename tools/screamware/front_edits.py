@@ -675,3 +675,15 @@ RULES += [
   }
 '''),
 ]
+
+
+# ---- 2026-11-30 Gold Coins (XGC): the live RGS sends maxBet 0 for every mode, which means "no cap of its own",
+# not "mode off". Read as "off" it locked the whole game on stake.us under GC (Engine's test of High Peaks, the same
+# code): no base spin, no bonus mode, no /play request. frontend/rgs.js modeMaxBet now gives null for 0; this is the
+# page's side of it. Check: tools/gc_wallet_check.py.
+INDEX_AFTER += [
+    ('''// A mode's own bet cap from authenticate (gameModes[].maxBet): over it the RGS refuses the round; 0 = the mode is off (XGC)''',
+     '''// A mode's own bet cap from authenticate (gameModes[].maxBet): over it the RGS refuses the round. RGS.modeMaxBet gives
+// null for "no cap" - including the maxBet: 0 the live RGS sends for every mode under Gold Coins (XGC)'''),
+    ('''return mx === null || (mx > 0 && b <= mx); };''', '''return mx === null || b <= mx; };'''),
+]
