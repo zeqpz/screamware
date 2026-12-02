@@ -18,6 +18,21 @@ Scenarios
   replayID    a real book played back (base mode), e.g. replay1005 (the jackpot round)
   bigwin      the total win screen at 120x the bet (every tier's title, the pop-ups)
 
+  Board FX (frontend/boardfx.js), slowed FX_SLOW times (BoardFX.qaSlow + DevTools' animation playback rate) so a
+  shot - about a second to take - lands mid-effect; each ends with the effects run at full speed and the particle
+  canvas read back once they are over (BoardFX.census: "left" must be 0, "dom" 0):
+  fx_cluster  two clusters paid through the real handler (handlers.winInfo): sound effects, rings, splats, shake, sweep
+  fx_tumble   a tumble through handlers.tumbleBoard: speed lines over the falling tiles, dust, the settle
+  fx_mult     multipliers going up on six cells (setMult): the badges glitch, pixels fly
+  fx_scatter  two scatters landing (their CRT flash) and the static over the reels still to land
+  fx_bomb     the Glitch Bomb's blast (fireBox + BoardFX.bomb)
+  fx_keys     a DEL key and a gold ALL key through handlers.featureFire: the typed command, the wipe
+  fx_beam     the Upload Tower's beam with its sparks (pumpShow)
+  fx_bigwin   the win screen's tiers: sunburst, confetti, tear (totalWinScreen at 120x)
+  fx_tear     the page tear (the bonus intro's transition) on its own
+  fx_trigger  the scatters' shout as a bonus triggers
+  fx_wipe     every effect at once at full speed, then the canvas read back (pass a WxH and device as usual)
+
 Each writes OUT_DIR/<scenario>_<WxH>_<n>.png and prints the page's console errors and failed requests.
 device: desktop (default) or mobile (the phone tier: ?device=mobile).
 """
@@ -30,6 +45,78 @@ PUMP = ("(() => {{ window.__ps = 0; const R = {reel}, M = {mult}; if (!state.gri
         "cells: M ? [1, 2, 3, 4, 5].map(row => ({{ reel: R, row, from: 1, to: M }})) : [], burned: [1, 2, 4, 5].map(row => ({{ reel: R, row }})) }})"
         ".then(r => {{ window.__ps = 1; setTimeout(() => {{ r.dial.remove(); r.glow.remove(); }}, 1500); }}).catch(e => {{ window.__ps = String(e && e.stack || e); }}); return true; }})()")
 ERRS = "window.__errs = window.__errs || []; addEventListener('error', e => window.__errs.push(String(e.message)));"
+
+
+FX_SLOW = 6
+P = "const P = (r, y) => ({ reel: r, row: y + 1 });"
+FX = {
+    "fx_cluster": ("handlers.winInfo({ wins: [{ symbol: 'H2', positions: [P(1,1),P(2,1),P(2,2),P(3,2),P(3,3),P(4,3),P(2,3),P(1,2),P(4,2),P(3,1),P(1,3),P(4,1)], win: 2400, meta: { multiplier: 1 } },"
+                   " { symbol: 'L1', positions: [P(5,3),P(6,3),P(5,4),P(6,4),P(4,4)], win: 60, meta: { multiplier: 1 } }] });",
+                   (.0, .3, .5, .7, .9, 1.4, 1.6, 2.2, 2.6)),
+    # (the tumble's own timers run at full speed, so its slowed fall would be cut short: the real handler is run first
+    #  at full speed with the speed lines counted in the page - TUMBLE_REAL - and a fall staged through the same setDrop
+    #  is photographed slowed)
+    "fx_tumble": ("for (const [r, y] of [[1,0],[1,1],[1,2],[2,0],[2,1],[3,0],[3,1],[3,2],[4,0]]) { const c = cellEls[r][y], f = (3 - y) * CELL_STEP + CELL_STEP;"
+                  " c.classList.remove('tdrop'); restyle(c); const time = setDrop(c, f, 1); c.classList.add('tdrop'); setTimeout(() => BoardFX.dust(r, y), 500 * time * DROP_CONTACT * 6);"
+                  " setTimeout(() => { c.classList.remove('tdrop', 'spd'); }, 500 * time * 6 + 200); } setTimeout(() => BoardFX.settle(), 2600);",
+                  (.0, .25, .25, .5, .6, 1.0)),
+    "fx_mult": ("if (!state.grid || !state.grid.length) state.grid = emptyGrid(); [[1,1,2],[2,1,4],[3,2,8],[4,2,32],[5,3,128],[2,4,512]].forEach(([r, y, v], i) => setTimeout(() => setMult(r, y, v), i * 90));",
+                (.15, .1, .1, .3)),
+    "fx_scatter": ("BoardFX.scatter(1, 2, 'BS'); setTimeout(() => BoardFX.scatter(3, 0, 'DS'), 400); [4, 5, 6].forEach(r => BoardFX.staticOn(reelEls[r])); setTimeout(() => [4, 5, 6].forEach(r => BoardFX.staticOff(reelEls[r])), 9000);",
+                   (.0, .3, .6, 1.2, 2.5)),
+    "fx_bomb": ("const cells = []; for (let r = 2; r <= 4; r++) for (let y = 1; y <= 3; y++) cells.push([r, y]); fireBox(cells); BoardFX.bomb(cells, [3, 2]);",
+                (.0, .2, .4, .6, 1.0, 1.6)),
+    "fx_keys": ("if (!state.grid || !state.grid.length) state.grid = emptyGrid(); const t = shownSym[0][0].name; const hits = []; for (let r = 0; r < 7; r++) for (let y = 0; y < 5; y++) if (shownSym[r][y].name === t) hits.push(P(r, y));"
+                " handlers.featureFire({ kind: 'scratch', reel: 3, row: 3, target: t, cells: hits.map(p => ({ ...p, from: 1, to: 2 })), burned: hits }).then(() => window.__k1 = 1);",
+                (.3, .6, 1.0, 1.6, 2.4, 3.4, 4.6)),
+    "fx_beam": (None, (.05, .3, .45, .6, .9, 1.5)),
+    "fx_bigwin": ("totalWinScreen(120 * bet(), { total: false });", (.6, .9, 1.2, 1.6, 2.4, 3.0, 4.0, 5.0)),
+    "fx_tear": ("BoardFX.pageTear('#1FC8FF', 'MEANWHILE...', 700);", (.0, .25, .5, .9)),
+    "fx_trigger": ("BoardFX.trigger([[1, 1], [4, 3], [6, 0]], 'BS');", (.0, .3, .6, 1.0)),
+}
+TUMBLE_REAL = ("(async () => { " + P + " let most = 0, on = true; const look = () => { most = Math.max(most, document.querySelectorAll('.cell.tdrop.spd').length); if (on) requestAnimationFrame(look); }; look();"
+               " await handlers.tumbleBoard({ explodingSymbols: [1,2,3].flatMap(r => [1,2,3].map(y => P(r, y))), newSymbols: Array.from({ length: 7 }, () => [{ name: 'L2' }, { name: 'H1' }, { name: 'L3' }, { name: 'H4' }, { name: 'L5' }, { name: 'H3' }]) });"
+               " on = false; return most; })()")
+ALL = ("(() => { " + P + " if (!state.grid || !state.grid.length) state.grid = emptyGrid();"
+       " BoardFX.cluster([[1,1],[2,1],[2,2],[3,2],[3,3],[4,3],[2,3],[1,2]], 'H1', 8, 12); BoardFX.cluster([[5,3],[6,3],[5,4],[6,4],[4,4]], 'L5', 5, .5);"
+       " const c = []; for (let r = 2; r <= 4; r++) for (let y = 1; y <= 3; y++) c.push([r, y]); BoardFX.bomb(c, [3, 2]);"
+       " for (let r = 0; r < 7; r++) for (let y = 0; y < 5; y++) BoardFX.dust(r, y, y % 2);"
+       " [[1,1,2],[2,1,4],[3,2,8]].forEach(([r, y, v]) => setMult(r, y, v)); BoardFX.scatter(0, 4, 'BS'); BoardFX.trigger([[1,1],[5,2]], 'DS');"
+       " const box = cellsBox([[3,0],[3,4]]); BoardFX.beam({ x: box.x, y: box.y, w: box.w, h: box.h }, 520, true); BoardFX.staticOn(reelEls[6]);"
+       " setTimeout(() => BoardFX.staticOff(reelEls[6]), 700); BoardFX.command([3, 2], ['DEL *.SCREAMER'], 4, false); return 1; })()")
+
+
+def fx(b, scen, shot):
+    """the board FX scenarios (see the docstring)"""
+    import time as _t
+    if scen != "fx_wipe":
+        b.ws.call("Animation.enable")
+        b.ws.call("Animation.setPlaybackRate", playbackRate=1 / FX_SLOW)
+        b.js(f"BoardFX.qaSlow({FX_SLOW}); true")
+        code, waits = FX[scen]
+        if scen == "fx_tumble":
+            b.ws.call("Animation.setPlaybackRate", playbackRate=1)
+            b.js(f"BoardFX.qaSlow(1); true")
+            print("real tumble, most tiles with speed lines at once:", b.js(TUMBLE_REAL))
+            b.ws.call("Animation.setPlaybackRate", playbackRate=1 / FX_SLOW)
+            b.js(f"BoardFX.qaSlow({FX_SLOW}); true")
+        if scen == "fx_beam":
+            b.js(PUMP.format(reel=3, grade="plus", mult=16))
+        else:
+            b.js("(() => { " + P + " " + code + " return 1; })()")
+        for w in waits:
+            _t.sleep(w)
+            shot()
+        b.js("BoardFX.qaSlow(1); true")
+        b.ws.call("Animation.setPlaybackRate", playbackRate=1)
+    else:
+        b.js(ALL)
+        _t.sleep(.25)
+        shot("mid")
+    # every effect over: nothing may be left on the canvas or in the page
+    b.wait("(() => { const c = BoardFX.census(); return !c.running && !c.items && !c.particles && !c.dom; })()", 40)
+    _t.sleep(.4)
+    print("census:", json.dumps(b.js("BoardFX.census()")))
 
 
 def main():
@@ -156,6 +243,10 @@ def main():
                 if clicks >= 2 and b.js("!state.playing"):
                     break
             time.sleep(1.5); shot("end")
+        elif scen.startswith("fx_"):
+            fx(b, scen, shot)
+        if not scen.startswith("fx_"):
+            print("boardfx:", json.dumps(b.js("window.BoardFX ? BoardFX.census() : null")))
         print("errors:", json.dumps(b.js("window.__errs")))
         bad = [m for m in b.console() if "favicon" not in m]
         print("console:", json.dumps(bad[:12], indent=1) if bad else "clean")

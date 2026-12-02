@@ -11,6 +11,8 @@
                                       or "dots" (a halftone screen swells shut and opens); resolves when it is shut
      scanlines(on)                    scanlines and a slow rolling bar over the scene (not over the board)
      haunt(el, opts)                  now and then a burst on an element at rest (the logo)
+     tear(strength)                   a screen-wide tear: full-width bands knocked sideways for a few frames (a big
+                                      win's tier crossed - boardfx.js)
    }
 
    Rules it keeps:
@@ -212,6 +214,21 @@
     for (const t of targets) tearOn(t, ms, strength);
   }
 
+  // A screen-wide tear (a big-win tier crossed, boardfx.js): full-width bands across the whole window - ink, white and
+  // the spot colours - knocked sideways for a few frames. Thin and gone in a fifth of a second, so the figure under
+  // them is never lost. Every device (a phone: four bands).
+  function tear(strength = 1) {
+    if (RM) return;
+    const r = { left: 0, top: 0, width: innerWidth, height: innerHeight };
+    const n = Math.min(LITE ? 4 : 11, 3 + Math.round(strength * 3)), ms = 170 + 50 * Math.min(2, strength);
+    flashes("gfx-bar", r, n, ms, (e, r) => {
+      const h = Math.max(2, rand(2, 4 + 7 * strength));
+      Object.assign(e.style, { left: "-6%", width: "112%", top: (rand(.04, .96) * r.height).toFixed(0) + "px", height: h.toFixed(0) + "px",
+        background: pick(["#ffffff", INK, ...SPOTS]), opacity: 0 });
+    });
+    snd("swishIn", 1.35, .35, 260);
+  }
+
   /* ---------- pop-ups ---------- */
   let cascade = null;
   // The part of the screen a pop-up may not sit on: the board's icons (its frame's edges may be overlapped) - that
@@ -337,5 +354,5 @@
     setTimeout(go, rand(every[0], every[1]));
   }
 
-  window.GlitchFX = { burst, blocks, popups, wipe, scanlines, haunt, lite: LITE, off: RM, MSGS };
+  window.GlitchFX = { burst, blocks, popups, wipe, scanlines, haunt, tear, lite: LITE, off: RM, MSGS };
 })();

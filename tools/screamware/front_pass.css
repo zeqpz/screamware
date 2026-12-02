@@ -187,3 +187,85 @@
 .frameglow { box-shadow: inset 0 0 30px var(--flash, #B8FF1F); }   /* a win's flash too: no glow past the opening */
 /* a round paused by the Bonus Buy panel or the game info page: the Spin button rests */
 body.paused #spinBtn { opacity: .55; }
+
+/* ==========================================================================================================
+   BOARD FX (frontend/boardfx.js, 2026-12-01: "the animations were rated poor ... add more fx as well") - what the page
+   draws round and over the board on the round's beats. Every piece is pointer-events: none and under the win figures
+   (.winpop z 5). A phone (html.mob) gets no canvas, no speed lines, no sunburst, no page tear; reduced motion: none.
+   ========================================================================================================== */
+/* the particle canvas over the board (desktop): hangs past the board's edges (boardfx.js PAD) */
+.bfxlayer { position: absolute; z-index: 4; pointer-events: none; }
+/* a scanline sweep down the board's window on a win or a scatter: a band of lines, its leading edge lit */
+.bfx-sweep { position: absolute; z-index: 4; pointer-events: none; overflow: hidden; left: var(--bpx); right: var(--bpx); top: var(--bpt); bottom: var(--bpb); }
+.bfx-sweep > i { position: absolute; left: 0; right: 0; top: 0; height: 30%; opacity: 0; --c: 184, 255, 31;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .16) 0 1px, transparent 1px 3px),
+              linear-gradient(180deg, rgba(var(--c), 0), rgba(var(--c), .1) 45%, rgba(var(--c), .34) 88%, rgba(var(--c), .95) 97%, #fff 100%); }
+/* comic speed lines over a fast fall (setDrop sets .spd when the tile lands fast): streaks of paper above the tile,
+   lit only while it falls - gone on contact, the way the motion blur is */
+html:not(.mob) .cell.tdrop.spd::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: 80%; height: 110%; pointer-events: none; z-index: -1;
+  background: linear-gradient(rgba(244, 241, 232, 0), #F4F1E8) 4% 100% / 4px 70% no-repeat,
+              linear-gradient(rgba(244, 241, 232, 0), rgba(244, 241, 232, .85)) 27% 100% / 3px 100% no-repeat,
+              linear-gradient(rgba(11, 11, 13, 0), #0B0B0D) 45% 100% / 4px 56% no-repeat,
+              linear-gradient(rgba(244, 241, 232, 0), #F4F1E8) 63% 100% / 4px 90% no-repeat,
+              linear-gradient(rgba(244, 241, 232, 0), rgba(244, 241, 232, .8)) 82% 100% / 3px 62% no-repeat,
+              linear-gradient(rgba(244, 241, 232, 0), #F4F1E8) 98% 100% / 3px 78% no-repeat;
+  transform-origin: 50% 100%; animation: bfxSpeed calc(.5s * var(--tempo, 1) * var(--droptime, 1)) linear both; }
+@keyframes bfxSpeed { 0% { opacity: 0; transform: scaleY(.35); } 14% { opacity: var(--blur, 1); } 54% { opacity: var(--blur, 1); transform: scaleY(1.05); } 58%, 100% { opacity: 0; transform: scaleY(.3); } }
+/* a sound effect on a phone: the sprite as one picture */
+.fxlayer > .bfx-word { z-index: 6; pointer-events: none; user-select: none; }
+/* a scatter lands: a CRT switching on in its cell */
+.fxlayer > .bfx-crt { z-index: 3; pointer-events: none; --c: 184, 255, 31; transform-origin: 50% 50%;
+  background: repeating-linear-gradient(0deg, rgba(11, 11, 13, .38) 0 1px, transparent 1px 3px),
+              radial-gradient(ellipse 50% 50% at 50% 50%, #fff 0 34%, rgba(var(--c), .95) 56%, rgba(var(--c), 0) 76%); }
+/* TV static over a reel still to land (two scatters down) */
+.fxlayer > .bfx-static { z-index: 1; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .16s linear; border-radius: 3px; }
+.fxlayer > .bfx-static.on { opacity: .42; }
+.fxlayer > .bfx-static.off { opacity: 0; transition-duration: .24s; }
+.bfx-static > i { position: absolute; left: -100%; top: -100%; width: 300%; height: 300%;
+  background: url("assets/fx/noise.webp") 0 0 / 128px 128px repeat; image-rendering: pixelated; animation: bfxNoise .42s steps(1) infinite; }
+@keyframes bfxNoise { 0% { transform: translate(0, 0); } 17% { transform: translate(-37px, 22px); } 33% { transform: translate(19px, -45px); }
+  50% { transform: translate(-58px, -14px); } 67% { transform: translate(41px, 30px); } 83% { transform: translate(-12px, 53px); } }
+/* a DEL / ALL key: its command typed into a little DOS window */
+.fxlayer > .bfx-cmd { z-index: 8; translate: -50% 0; transform-origin: 50% 0; pointer-events: none; text-align: left; color: #B8FF1F; background: #0B0B0D;
+  border: 3px solid #F4F1E8; box-shadow: 0 0 0 2px #0B0B0D, 5px 5px 0 2px #0B0B0D; font-family: "Courier New", Courier, ui-monospace, monospace; font-weight: 700; line-height: 1.36; }
+.bfx-cmd.gold { color: #FFE312; }
+.bfx-cmd .bc-bar { display: flex; align-items: center; justify-content: space-between; gap: .4em; padding: .16em .25em .16em .5em; background: #F4F1E8; color: #0B0B0D;
+  font-size: .82em; letter-spacing: .08em; border-bottom: 3px solid #0B0B0D; }
+.bfx-cmd .bc-bar i { font-style: normal; width: 1.15em; height: 1.15em; display: grid; place-items: center; line-height: 1; border: 2px solid #0B0B0D; background: #fff; }
+.bfx-cmd pre { margin: 0; padding: .45em .6em .55em; white-space: pre; font: inherit; overflow: hidden; }
+.bfx-cmd pre::after { content: "_"; animation: bfxCaret .5s steps(1) infinite; }
+@keyframes bfxCaret { 50% { opacity: 0; } }
+/* a multiplier goes up: two slices of its badge knocked sideways, off-register (data-v: its figure) */
+.badgelayer .badge > span { position: relative; }
+.badgelayer .badge.bfxgl > span::before, .badgelayer .badge.bfxgl > span::after {
+  content: attr(data-v); position: absolute; inset: -2px; box-sizing: border-box; padding: inherit; border: inherit; border-radius: inherit; background: inherit;
+  white-space: nowrap; pointer-events: none; color: #1FC8FF; animation: bfxSliceA calc(.36s * var(--tempo, 1)) steps(1) both; }
+.badgelayer .badge.bfxgl > span::after { color: #FF2E93; animation-name: bfxSliceB; }
+@keyframes bfxSliceA { 0% { clip-path: inset(8% 0 60% 0); translate: -7px 0; } 20% { clip-path: inset(42% 0 34% 0); translate: 6px 0; } 40% { clip-path: inset(68% 0 6% 0); translate: -4px 0; }
+  60% { clip-path: inset(20% 0 54% 0); translate: 5px 0; } 80% { clip-path: inset(56% 0 24% 0); translate: -2px 0; } 100% { clip-path: inset(50% 0 50% 0); translate: 0 0; visibility: hidden; } }
+@keyframes bfxSliceB { 0% { clip-path: inset(56% 0 18% 0); translate: 6px 0; } 20% { clip-path: inset(10% 0 66% 0); translate: -6px 0; } 40% { clip-path: inset(34% 0 40% 0); translate: 4px 0; }
+  60% { clip-path: inset(72% 0 4% 0); translate: -5px 0; } 80% { clip-path: inset(26% 0 58% 0); translate: 3px 0; } 100% { clip-path: inset(50% 0 50% 0); translate: 0 0; visibility: hidden; } }
+/* the big win: a halftone sunburst turning behind the title and under the figure's plate (desktop; its picture is a
+   mask, --sun, and its place - the title's middle - from boardfx.js) */
+.totalwin .twin > .bfx-sun { position: absolute; aspect-ratio: 1; translate: -50% -50%; z-index: -1; pointer-events: none;
+  background: var(--c, #B8FF1F); -webkit-mask: var(--sun) center / 100% 100% no-repeat; mask: var(--sun) center / 100% 100% no-repeat;
+  opacity: 0; transition: opacity .3s ease; animation: bfxSun 24s linear infinite; }
+.totalwin .twin > .bfx-sun.on { opacity: .9; }
+@keyframes bfxSun { to { rotate: 360deg; } }
+/* sticker-coloured pixel confetti, thrown from behind the title at each tier (under the figure) */
+.bfx-conf { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 0; }
+.bfx-conf > i { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); margin: calc(var(--h) * -.5) 0 0 calc(var(--w) * -.5);
+  background: var(--k); box-shadow: 0 0 0 1.5px #0B0B0D; }
+/* a page of the comic torn shut over the screen (the bonus intro in and out, a bonus's end; desktop) */
+.bfx-tear { position: fixed; inset: 0; z-index: 58; pointer-events: none; overflow: hidden; --c: 184, 255, 31; }
+.bfx-tear .bfx-sheet { position: absolute; inset: 0; display: block; }
+.bfx-tear .bfx-sheet > i { position: absolute; inset: 0; }
+.bfx-tear .ink { background: #0B0B0D; }
+.bfx-tear .paper { background: radial-gradient(rgba(var(--c), .62) 30%, transparent 33%) 0 0 / 13px 13px, radial-gradient(rgba(11, 11, 13, .07) 30%, transparent 33%) 6px 6px / 13px 13px, #F4F1E8; }
+.bfx-tear .bfx-sheet.b .paper { background: radial-gradient(rgba(11, 11, 13, .26) 30%, transparent 33%) 0 0 / 11px 11px, rgb(var(--c)); }
+.bfx-tear .bfx-cap { position: absolute; left: 6vw; top: 9vh; padding: .35em .8em .3em; background: #FFE312; color: #0B0B0D; border: 4px solid #0B0B0D;
+  box-shadow: 7px 7px 0 #0B0B0D; font: 700 clamp(18px, 4.2vh, 44px)/1 "Fredoka", sans-serif; font-style: normal; letter-spacing: .06em; rotate: -2.5deg; }
+@media (prefers-reduced-motion: reduce) {
+  .bfxlayer, .bfx-sweep, .bfx-crt, .bfx-static, .bfx-cmd, .bfx-word, .bfx-sun, .bfx-conf, .bfx-tear, .cell.spd::before { display: none !important; }
+  .badgelayer .badge.bfxgl > span::before, .badgelayer .badge.bfxgl > span::after { display: none; }
+}

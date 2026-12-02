@@ -47,7 +47,7 @@ C, MARGIN = 1024, 56
 ART = 9.3                               # the bare art's longer side, icon units (+ the border = a 10-unit icon)
 K = ART / (C - 2 * MARGIN)              # units per canvas px
 PX, FPS, SAMPLES = 30, 30, 16
-CLIPS = {'land': (12, 12), 'idle': (32, 12), 'hit': (28, 13), 'burn': (20, 13)}
+CLIPS = {'land': (12, 13), 'idle': (32, 12), 'hit': (28, 14), 'burn': (20, 14)}   # frames, box (icon units)
 PASSES = ('art', 'fxb', 'fxf')
 
 
@@ -136,7 +136,15 @@ def art_material(img, pixel=False):
     out = N('ShaderNodeOutputMaterial')
     L = nt.links.new
     L(info.outputs['Color'], sep.inputs['Color'])
-    L(sep.outputs['Red'], mix.inputs['Factor'])
+    # the flash lifts the colours toward white by their own lightness (squared): the black ink stays black - a plain
+    # mix in linear light turned the ink grey and the sticker read washed out (pass 2 test)
+    bw = N('ShaderNodeRGBToBW')
+    sq = N('ShaderNodeMath'); sq.operation = 'POWER'; sq.inputs[1].default_value = 2.0
+    fk = N('ShaderNodeMath'); fk.operation = 'MULTIPLY'; fk.use_clamp = True
+    L(tex.outputs['Color'], bw.inputs['Color'])
+    L(bw.outputs['Val'], sq.inputs[0])
+    L(sq.outputs[0], fk.inputs[0]); L(sep.outputs['Red'], fk.inputs[1])
+    L(fk.outputs[0], mix.inputs['Factor'])
     L(tex.outputs['Color'], mix.inputs['A'])
     L(mix.outputs['Result'], em.inputs['Color'])
     L(tex.outputs['Alpha'], mul.inputs[0]); L(info.outputs['Alpha'], mul.inputs[1])
@@ -476,7 +484,7 @@ def springs(R, n, loop):
             pb.keyframe_insert('rotation_euler', frame=f)
 
 
-def fit(R, n, limit):
+def fit(R, n, limit, pin_first=True):
     """Keep the sticker inside its clip's box: on a frame where a swing, a stretch or a hop would carry it past
     `limit` (units from the middle) the whole rig is eased back by that much - and if it is simply too big on that
     frame (a square turning on its corner) it is drawn a little smaller. Done on the ROOT bone (an armature modifier
@@ -517,18 +525,23 @@ def fit(R, n, limit):
     ss = soften([min(1.0, 2 * limit / max(1e-6, b[1] - b[0]), 2 * limit / max(1e-6, b[3] - b[2])) for b in B], min)
     if min(ss) < .999:
         for f in range(n):
-            k = 1.0 if f in (0, n - 1) else ss[f]
+            k = 1.0 if f == n - 1 or (pin_first and f == 0) else ss[f]
             root.scale = (B[f][5][0] * k, B[f][5][1] * k, 1)
             root.keyframe_insert('scale', frame=f)
         B = boxes()
-    need = []
-    for x0, x1, z0, z1, loc, scl in B:
-        dx = limit - x1 if x1 > limit else (-limit - x0 if x0 < -limit else 0.0)
-        dz = limit - z1 if z1 > limit else (-limit - z0 if z0 < -limit else 0.0)
-        need.append((dx, dz))
-    dxs, dzs = soften([q[0] for q in need], far), soften([q[1] for q in need], far)
+    # each frame may shift anywhere in [lo, hi] and still be inside; the path is smoothed INSIDE those bounds (a
+    # windowed "worst need" pushed a frame that needed no shift - or the other way - past the opposite edge)
+    def path(lo, hi):
+        d = [0.0 if lo[f] <= 0 <= hi[f] else (lo[f] if lo[f] > 0 else hi[f]) if lo[f] <= hi[f] else (lo[f] + hi[f]) / 2
+             for f in range(n)]
+        for _ in range(8):
+            sm_ = [(d[max(0, f - 1)] + 2 * d[f] + d[min(n - 1, f + 1)]) / 4 for f in range(n)]
+            d = [min(max(sm_[f], lo[f]), hi[f]) if lo[f] <= hi[f] else (lo[f] + hi[f]) / 2 for f in range(n)]
+        return d
+    dxs = path([-limit - b[0] for b in B], [limit - b[1] for b in B])
+    dzs = path([-limit - b[2] for b in B], [limit - b[3] for b in B])
     for f in range(n):
-        if f in (0, n - 1):
+        if f == n - 1 or (pin_first and f == 0):      # a landing's first frame is the contact, not the rest pose
             continue
         root.location = (B[f][4][0] + dxs[f], B[f][4][1] + dzs[f], 0)
         root.keyframe_insert('location', frame=f)
@@ -578,9 +591,13 @@ def key_fx(ob, f, at, depth, rot=0., s=1., sx=None, sy=None, col=None):
 
 
 def fx_piece(R, kind, n, f0, life, at, size, col, behind=False, vel=(0, 0), g=0., spin=0., pop=True, ink=False, rnd=None,
-             step=False, big=True):
-    """One flat shape that lives from f0 for `life` frames: a comic 'star' burst, a 'pix' square, a 'bar', a 'bolt'.
-    at / vel / g in canvas px (px a frame, px a frame^2, y down)."""
+             step=False, big=True, ang=None, grow=1.0, flat=1.0):
+    """One flat shape that lives from f0 for `life` frames. at / vel / g in canvas px (px a frame, px a frame^2, y down).
+      'star'   a jagged comic burst (behind the sticker and big=True: as big as the clip's box allows, from its middle)
+      'pix'    a square pixel            'bar'   a long flat bar (a CRT line)     'bolt'  a lightning zig-zag
+      'dash'   a tapered stroke (ang: its direction, degrees, 0 = up)             'disc'  a dot
+      'spark'  a four-point twinkle      'ring'  a halftone shock ring: dots on a circle that grows `grow` times
+      'lines'  comic impact lines: 14 tapered spokes round a hole, growing `grow` times"""
     rnd = rnd or random.Random(1)
     coll = R.colls['fxb' if behind else 'fxf']
     depth = (.6 if behind else -.6) + rnd.uniform(-.05, .05)
@@ -592,6 +609,9 @@ def fx_piece(R, kind, n, f0, life, at, size, col, behind=False, vel=(0, 0), g=0.
         r = min(max(r, 5.4), (half - .1) / (1.1 if ink else 1.0))
     elif kind == 'star':
         r = min(r, (half - .12 - max(abs(c0.x), abs(c0.z))) / 1.2)
+    elif kind in ('ring', 'lines'):                      # never past the box at their biggest (a ring's dots stick out past r)
+        r = min(r, (half - .15 - abs(c0.x)) / (1.13 * max(1.0, grow)), (half - .15 - abs(c0.z)) / (1.13 * max(1.0, grow) * flat))
+    multi = None
     if kind == 'star':
         pts = [(x * (1 - .13 * rnd.random()), z * (1 - .13 * rnd.random())) for x, z in star_pts(r, r * .6, 13)]
     elif kind == 'pix':
@@ -602,17 +622,38 @@ def fx_piece(R, kind, n, f0, life, at, size, col, behind=False, vel=(0, 0), g=0.
         pts = [(-.15 * r, r), (.35 * r, .15 * r), (.05 * r, .1 * r), (.3 * r, -r), (-.4 * r, -.05 * r), (-.05 * r, 0)]
     elif kind == 'dash':
         pts = [(-r * .16, -r), (r * .16, -r), (r * .05, r), (-r * .05, r)]
+    elif kind == 'spark':
+        pts = star_pts(r, r * .22, 4)
+    elif kind == 'ring':
+        multi = []
+        for i in range(22):
+            a = i * 2 * math.pi / 22
+            d = r * (.075 if i % 2 else .11)
+            multi.append([(r * math.cos(a) + d * math.cos(j * 2 * math.pi / 8), r * math.sin(a) + d * math.sin(j * 2 * math.pi / 8))
+                          for j in range(8)])
+        pts = None
+    elif kind == 'lines':
+        multi = []
+        for i in range(14):
+            a = i * 2 * math.pi / 14 + rnd.uniform(-.12, .12)
+            r0, r1, w = r * rnd.uniform(.55, .7), r * rnd.uniform(.95, 1.12), r * .045
+            ca, sa, cp, sp = math.cos(a), math.sin(a), math.cos(a + math.pi / 2), math.sin(a + math.pi / 2)
+            multi.append([(r0 * ca, r0 * sa), (r1 * ca + w * cp, r1 * sa + w * sp), (r1 * ca - w * cp, r1 * sa - w * sp)])
+        pts = None
     else:
         pts = disc_pts(r)
     obs = []
-    if ink:
+    if ink and multi is None:
         k_ink = 1.1 if kind == 'star' else 1.16
         o2 = poly_obj(R.sc, coll, 'fxink', [(x * k_ink, z * k_ink) for x, z in pts], depth + .02)
         obs.append((o2, hexc('#0B0B0D')))
-    o = poly_obj(R.sc, coll, 'fx' + kind, pts, depth)
+    o = poly_obj(R.sc, coll, 'fx' + kind, pts, depth) if multi is None else multi_obj(R.sc, coll, 'fx' + kind, multi, depth)
     obs.append((o, hexc(col)))
     R.fx.extend(x[0] for x in obs)
-    rot0 = rnd.uniform(-20, 20) if kind in ('star', 'bolt') else 0
+    if ang is not None:
+        rot0 = ang
+    else:
+        rot0 = rnd.uniform(-20, 20) if kind in ('star', 'bolt') else 0
     for ob, c in obs:
         for f in range(n):
             u = (f - f0) / max(1, life)
@@ -622,7 +663,13 @@ def fx_piece(R, kind, n, f0, life, at, size, col, behind=False, vel=(0, 0), g=0.
             t = f - f0
             x = at[0] + vel[0] * t
             y = at[1] + vel[1] * t + .5 * g * t * t
-            if pop and kind == 'star':
+            al = 1.0
+            if kind in ('ring', 'lines'):                # grow out fast, thin away
+                s = 1 + (grow - 1) * (1 - (1 - u) ** 2.2)
+                al = 1.0 if u < .55 else max(0.0, 1 - (u - .55) / .45)
+                if kind == 'lines':
+                    s = .75 + (grow - .75) * (1 - (1 - u) ** 2)
+            elif pop and kind == 'star':
                 s = (.5 + .5 * min(1, u / .18)) if u < .18 else 1.0 if u < .5 else 1 - ((u - .5) / .5) ** 2
             elif pop:
                 s = (.35 + 1.0 * min(1, u / .22)) if u < .22 else (1.35 - .35 * min(1, (u - .22) / .2)) if u < .42 else 1 - ((u - .42) / .58) ** 2
@@ -631,102 +678,214 @@ def fx_piece(R, kind, n, f0, life, at, size, col, behind=False, vel=(0, 0), g=0.
             if step:
                 s = math.ceil(s * 4) / 4
             q = U((x, y))
-            if kind != 'star' and max(abs(q.x), abs(q.z)) > half - r * 1.5 - .05:     # gone before the box's edge cuts it
+            if kind not in ('star', 'ring', 'lines') and max(abs(q.x), abs(q.z)) > half - r * 1.5 - .05:   # gone before the box's edge cuts it
                 s = 0.0
-            key_fx(ob, f, (x, y), ob.location.y, rot=rot0 + spin * t, s=max(0, s), col=c[:3] + (1,))
+            if kind in ('ring', 'lines') and s > 0:   # a ring or spokes that would reach the box's edge: drawn smaller there
+                ext = r * 1.13 * s
+                s *= min(1.0, (half - .06 - abs(q.x)) / max(1e-6, ext), (half - .06 - abs(q.z)) / max(1e-6, ext * flat))
+            if f >= n - 1:                            # the last frame is the rest pose, nothing else on it
+                s = 0.0
+            key_fx(ob, f, (x, y), ob.location.y, rot=rot0 + spin * t, sx=max(0, s), sy=max(0, s) * flat, col=c[:3] + (al if s > 0 else 0,))
     return o
 
 
-# ---------------------------------------------------------------- the exit, the same for every sticker
-def clip_burn(R, n):
-    """It glitches (a colour-split shiver), tears into rows, flashes white and bursts into pixels of itself."""
-    sc, colls = R.sc, R.colls
-    rnd = random.Random(zlib.crc32(R.sid.encode()))
+def multi_obj(sc, coll, name, polys, depth):
+    """Several flat shapes (fans) as one mesh: the dots of a ring, the spokes of impact lines."""
+    bm = bmesh.new()
+    for pts in polys:
+        vs = [bm.verts.new((x, 0, z)) for x, z in pts]
+        if len(vs) == 3:
+            bm.faces.new(vs[::-1])
+        else:
+            cx = sum(p[0] for p in pts) / len(pts); cz = sum(p[1] for p in pts) / len(pts)
+            c = bm.verts.new((cx, 0, cz))
+            for i in range(len(vs)):
+                bm.faces.new([c, vs[i], vs[(i + 1) % len(vs)]][::-1])
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me)
+    coll.objects.link(ob)
+    ob.data.materials.append(flat_material())
+    ob.location = (0, depth, 0)
+    return ob
+
+
+# ---------------------------------------------------------------- the exits (anims.EXIT picks one a symbol)
+def _rest_bones(R, n, root_keys=None):
     root = R.arm.pose.bones['root']
-    BREAK, TEAR = 6, 3
-    jit = [0, 10, -14, 0, 0, 0]
     for f in range(n):
-        key(root, f, x=jit[f] if f < len(jit) else 0, sx=1 + (.04 if f in (1, 2) else 0), sy=1 - (.03 if f in (1, 2) else 0))
+        k = root_keys(f) if root_keys else {}
+        key(root, f, **k)
         for b in R.bones:
             if b != 'root':
                 key(R.arm.pose.bones[b], f)
-    for name, ob in R.layers.items():
-        base = 0.0 if name in R.hidden else 1.0
-        for f in range(n):
-            key_alpha(ob, f, base if f < TEAR else 0.0)
-    # ghosts: the picture's shape in two inks, pulled apart for two frames
-    sil = sil_material(R.bare)
-    for col, dx in (('#1FC8FF', -26), ('#FF2E93', 26)):
-        g, _ = layer_mesh(sc, colls['art'], 'ghost', R.bare, .12, sil)
-        for f in range(n):
-            a = 1.0 if f in (1, 2) else 0.0
-            g.color = hexc(col, a); g.keyframe_insert('color', frame=f)
-            g.location = (dx * K * (1 if f == 1 else -1.4), .12, 0); g.keyframe_insert('location', frame=f)
-    # the white sticker under the torn picture, then the flash
-    fl, _ = layer_mesh(sc, colls['art'], 'flash', R.bare, .08, sil)
-    for f in range(n):
-        a = 1.0 if TEAR <= f <= BREAK + 1 else 0.0
-        s = 1.0 if f < BREAK else (1.07 if f == BREAK else .8)
-        fl.color = (1, 1, 1, a); fl.keyframe_insert('color', frame=f)
-        fl.scale = (s, 1, s); fl.keyframe_insert('scale', frame=f)
-    # the picture in blocks
+
+
+def _blocks(R, n, NB, plan, rnd):
+    """The picture cut into an NB x NB grid of blocks; plan(i, j, mx, my, cx, cy) -> (appear, go, vx, vy, g, die, spin)
+    or None: the block shows from `appear`, stays in place until `go`, then flies (px a frame) shrinking in steps over
+    `die` frames. Returns the grid's box."""
+    sc, colls = R.sc, R.colls
     a = alpha_of(R.bare)
     ys, xs = np.nonzero(a > .05)
     x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
-    NB = 7
     bw, bh = (x1 - x0) / NB, (y1 - y0) / NB
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     mat = art_material(R.bare)
+    half = R.box / 2
     for j in range(NB):
-        row_dx = rnd.choice((-1, 1)) * rnd.uniform(18, 46)
         for i in range(NB):
             xa, ya = x0 + i * bw, y0 + j * bh
             if a[int(ya):int(ya + bh), int(xa):int(xa + bw)].mean() < .08:
                 continue
-            bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap')
             mx, my = xa + bw / 2, ya + bh / 2
-            cs = [(xa, ya + bh), (xa + bw, ya + bh), (xa + bw, ya), (xa, ya)]
-            vs = [bm.verts.new(((X - mx) * K, 0, (my - Y) * K)) for X, Y in cs]
+            p = plan(i, j, mx, my, cx, cy)
+            if p is None:
+                continue
+            appear, go, vx, vy, g, die, spin = p
+            bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap')
+            cs_ = [(xa, ya + bh), (xa + bw, ya + bh), (xa + bw, ya), (xa, ya)]
+            vs = [bm.verts.new(((X - mx) * K, 0, (my - Y) * K)) for X, Y in cs_]
             fc = bm.faces.new(vs[::-1])
-            for lp, (X, Y) in zip(fc.loops, cs[::-1]):
+            for lp, (X, Y) in zip(fc.loops, cs_[::-1]):
                 lp[uvl].uv = (X / C, 1 - Y / C)
             me = bpy.data.meshes.new('blk'); bm.to_mesh(me); bm.free()
             ob = bpy.data.objects.new('blk', me)
             colls['fxf'].objects.link(ob)
             ob.data.materials.append(mat)
-            ang = math.atan2(my - cy, mx - cx) + rnd.uniform(-.5, .5)
-            sp = rnd.uniform(16, 40)
-            vx, vy = math.cos(ang) * sp, math.sin(ang) * sp - rnd.uniform(6, 20)
-            die = rnd.uniform(7, 12.5)
-            q = rnd.choice((0, 90, 180, 270))
             for f in range(n):
-                if f < TEAR:
+                if f < appear:
                     al, px_, py_, s, rot = 0.0, mx, my, 1.0, 0
-                elif f < BREAK:
-                    al, px_, py_, s, rot = 1.0, mx + row_dx * (1 if f == TEAR else -.6 if f == TEAR + 1 else .25), my, 1.0, 0
+                elif f < go:
+                    al, px_, py_, s, rot = 1.0, mx, my, 1.0, 0
                 else:
-                    t = f - BREAK
+                    t = f - go
                     al = 1.0
-                    px_ = mx + vx * t
-                    py_ = my + vy * t + .5 * 3.4 * t * t
+                    px_, py_ = mx + vx * t, my + vy * t + .5 * g * t * t
                     s = max(0.0, math.ceil((1 - t / die) * 4) / 4)
-                    rot = q if t > die * .45 else 0
+                    rot = spin * min(t, 3)
                 if f >= n - 1:
                     s = 0.0
                 qq = U((px_, py_))
-                if max(abs(qq.x), abs(qq.z)) > 6.5 - max(bw, bh) * K * .75:
+                if max(abs(qq.x), abs(qq.z)) > half - max(bw, bh) * K * .75:
                     s = 0.0
                 ob.location = U((px_, py_), -.3 - .001 * (j * NB + i)); ob.keyframe_insert('location', frame=f)
                 ob.scale = (s, 1, s); ob.keyframe_insert('scale', frame=f)
                 ob.rotation_euler = (0, math.radians(rot), 0); ob.keyframe_insert('rotation_euler', frame=f)
-                ob.color = (0, 0, 0, al); ob.keyframe_insert('color', frame=f)
-    # loose pixels in its spot colour and in white
-    for k in range(16):
-        ang = rnd.uniform(0, 2 * math.pi); sp = rnd.uniform(22, 52)
-        fx_piece(R, 'pix', n, BREAK + rnd.choice((0, 0, 1, 2)), rnd.randint(7, 11), (cx + math.cos(ang) * 60, cy + math.sin(ang) * 60),
-                 rnd.uniform(11, 22), rnd.choice((R.spot, R.spot, '#FFFFFF', '#0B0B0D')), vel=(math.cos(ang) * sp, math.sin(ang) * sp - 10),
-                 g=3.0, pop=False, rnd=rnd, step=True)
-    fx_piece(R, 'star', n, BREAK, 4, (cx, cy), 400, R.spot, behind=True, rnd=rnd, big=False)
+                ob.color = (0, 0, 0, al if s > 0 else 0.0); ob.keyframe_insert('color', frame=f)
+    return (x0, y0, x1, y1, cx, cy, bw, bh)
+
+
+def _ghosts(R, n, frames, dx=26):
+    sil = sil_material(R.bare)
+    for col, d in (('#1FC8FF', -dx), ('#FF2E93', dx)):
+        g, _ = layer_mesh(R.sc, R.colls['art'], 'ghost', R.bare, .12, sil)
+        for f in range(n):
+            a = 1.0 if f in frames else 0.0
+            g.color = hexc(col, a); g.keyframe_insert('color', frame=f)
+            g.location = (d * K * (1 if f == frames[0] else -1.4), .12, 0); g.keyframe_insert('location', frame=f)
+
+
+def _flash(R, n, on, scale=None):
+    sil = sil_material(R.bare)
+    fl, _ = layer_mesh(R.sc, R.colls['art'], 'flash', R.bare, .08, sil)
+    for f in range(n):
+        fl.color = (1, 1, 1, 1.0 if f in on else 0.0); fl.keyframe_insert('color', frame=f)
+        s = scale(f) if scale else 1.0
+        fl.scale = (s, 1, s); fl.keyframe_insert('scale', frame=f)
+
+
+def _hide_layers(R, n, at):
+    for name, ob in R.layers.items():
+        base = 0.0 if name in R.hidden else 1.0
+        for f in range(n):
+            key_alpha(ob, f, base if f < at else 0.0)
+
+
+def clip_burn(R, n, style='burst'):
+    """The exit. Every style starts on the rest pose and leaves nothing behind by the last frame.
+      burst    (the premiums, chips, tower) a colour-split shiver, torn into rows, a flash, a burst of its own pixels
+      boom     (the Glitch Bomb) the same, bigger, with a shock ring and impact lines
+      crumble  (the pixel lows) a shiver, then its big pixels drop away row by row from the bottom, like deleted data
+      zap      (the screens, the camera) a CRT switched off: squashed to a bright line, the line to a dot, the dot pops
+      wipe     (the DEL / ALL keys) deleted line by line from the top under a white scan bar, the lines thrown aside"""
+    rnd = random.Random(zlib.crc32((R.sid + style).encode()))
+    if style == 'zap':
+        root_k = lambda f: dict(
+            x=(10 if f == 1 else -12 if f == 2 else 0),
+            sx=(1.0 if f < 3 else 1.0 + .12 * min(1, (f - 3) / 4) if f < 8 else max(.02, 1.12 * (1 - (f - 7) / 4) ** 2) if f < 12 else .02),
+            sy=(1.0 if f < 3 else max(.035, 1 - ((f - 2) / 5) ** 1.6) if f < 8 else .035))
+        _rest_bones(R, n, root_k)
+        for name, ob in R.layers.items():
+            base = 0.0 if name in R.hidden else 1.0
+            for f in range(n):
+                w = 0.0 if f < 3 else min(1.0, (f - 2) / 4)
+                key_alpha(ob, f, base if f < 12 else 0.0, white=w)
+        _ghosts(R, n, (1, 2), 20)
+        cy = R.spec['foot'][1] - 380
+        fx_piece(R, 'bar', n, 6, 6, (C / 2, cy), 140, '#FFFFFF', pop=False, rnd=rnd)
+        fx_piece(R, 'disc', n, 11, 5, (C / 2, cy), 70, '#FFFFFF', pop=True, rnd=rnd)
+        fx_piece(R, 'spark', n, 11, 6, (C / 2, cy), 150, '#FFFFFF', pop=True, rnd=rnd)
+        fx_piece(R, 'ring', n, 11, 7, (C / 2, cy), 120, R.spot, rnd=rnd, grow=2.6)
+        for k in range(8):
+            a = rnd.uniform(0, 2 * math.pi); sp = rnd.uniform(26, 44)
+            fx_piece(R, 'pix', n, 12, 6, (C / 2, cy), rnd.uniform(9, 16), rnd.choice((R.spot, '#FFFFFF')),
+                     vel=(math.cos(a) * sp, math.sin(a) * sp), pop=False, rnd=rnd, step=True)
+        return
+    _rest_bones(R, n, lambda f: dict(x=[0, 10, -14][f] if f < 3 else 0, sx=1 + (.04 if f in (1, 2) else 0), sy=1 - (.03 if f in (1, 2) else 0)))
+    TEAR, BREAK = 3, 6
+    _hide_layers(R, n, TEAR)
+    _ghosts(R, n, (1, 2))
+    if style in ('burst', 'boom'):
+        _flash(R, n, range(TEAR, BREAK + 2), lambda f: 1.0 if f < BREAK else (1.07 if f == BREAK else .8))
+        rows = {}
+
+        def plan(i, j, mx, my, cx, cy):
+            dx = rows.setdefault(j, rnd.choice((-1, 1)) * rnd.uniform(18, 46))
+            ang = math.atan2(my - cy, mx - cx) + rnd.uniform(-.5, .5)
+            sp = rnd.uniform(16, 40) * (1.25 if style == 'boom' else 1)
+            return (TEAR, BREAK, math.cos(ang) * sp, math.sin(ang) * sp - rnd.uniform(6, 20), 3.4, rnd.uniform(7, 12.5), rnd.choice((0, 30, -30)))
+        x0, y0, x1, y1, cx, cy, bw, bh = _blocks(R, n, 7, plan, rnd)
+        for k in range(16 if style == 'burst' else 24):
+            ang = rnd.uniform(0, 2 * math.pi); sp = rnd.uniform(22, 52)
+            fx_piece(R, 'pix', n, BREAK + rnd.choice((0, 0, 1, 2)), rnd.randint(7, 11), (cx + math.cos(ang) * 60, cy + math.sin(ang) * 60),
+                     rnd.uniform(11, 22), rnd.choice((R.spot, R.spot, '#FFFFFF', '#0B0B0D')), vel=(math.cos(ang) * sp, math.sin(ang) * sp - 10),
+                     g=3.0, pop=False, rnd=rnd, step=True)
+        fx_piece(R, 'star', n, BREAK, 4, (cx, cy), 400, R.spot, behind=True, rnd=rnd, big=False)
+        fx_piece(R, 'ring', n, BREAK, 8, (cx, cy), 160, R.spot if style == 'burst' else '#FFFFFF', rnd=rnd, grow=2.6)
+        if style == 'boom':
+            fx_piece(R, 'lines', n, BREAK, 7, (cx, cy), 300, '#0B0B0D', rnd=rnd, grow=1.5)
+            fx_piece(R, 'star', n, BREAK, 6, (cx, cy), 330, '#FFFFFF', rnd=rnd, big=False)
+            fx_piece(R, 'ring', n, BREAK + 3, 8, (cx, cy), 150, R.spot, rnd=rnd, grow=2.8)
+    elif style == 'crumble':
+        _flash(R, n, (TEAR, TEAR + 1))
+        nb = 6
+
+        def plan(i, j, mx, my, cx, cy):
+            go = BREAK + (nb - 1 - j) * .9 + rnd.uniform(0, .8)
+            return (TEAR, int(go), rnd.uniform(-7, 7), -rnd.uniform(2, 9), 4.6, rnd.uniform(6, 9), rnd.choice((0, 90, -90)))
+        x0, y0, x1, y1, cx, cy, bw, bh = _blocks(R, n, nb, plan, rnd)
+        for k in range(10):
+            fx_piece(R, 'pix', n, BREAK + k // 2, 7, (rnd.uniform(x0, x1), y1 - 20), rnd.uniform(8, 14), rnd.choice((R.spot, '#FFFFFF', '#0B0B0D')),
+                     vel=(rnd.uniform(-14, 14), -rnd.uniform(6, 16)), g=3.2, pop=False, rnd=rnd, step=True)
+        fx_piece(R, 'ring', n, BREAK - 1, 8, (cx, y1 - 60), 150, R.spot, rnd=rnd, grow=2.2)
+    elif style == 'wipe':
+        nb = 8
+        _flash(R, n, (TEAR,))
+
+        def plan(i, j, mx, my, cx, cy):
+            go = int(TEAR + 1 + j * 1.3)
+            side = 1 if (i + j) % 2 else -1
+            return (TEAR, go, side * rnd.uniform(30, 60), rnd.uniform(-6, 2), 1.0, rnd.uniform(4, 6), 0)
+        x0, y0, x1, y1, cx, cy, bw, bh = _blocks(R, n, nb, plan, rnd)
+        bar = poly_obj(R.sc, R.colls['fxf'], 'scanbar', [(-(x1 - x0) * K * .62, -bh * K * .2), ((x1 - x0) * K * .62, -bh * K * .2),
+                                                         ((x1 - x0) * K * .62, bh * K * .2), (-(x1 - x0) * K * .62, bh * K * .2)], -.5)
+        R.fx.append(bar)
+        for f in range(n):
+            j = (f - TEAR - 1) / 1.3
+            on = 0 <= j <= nb
+            key_fx(bar, f, (cx, y0 + max(0, j) * bh), -.5, s=1.0 if on else 0.0, col=(1, 1, 1, 1.0 if on else 0.0))
+        fx_piece(R, 'ring', n, TEAR, 9, (cx, cy), 170, R.spot, rnd=rnd, grow=2.4)
 
 
 # ---------------------------------------------------------------- build + render
@@ -742,11 +901,11 @@ def build(sid, clip):
         R.n, R.clip, R.box = n, clip, box
         R.hidden = set(anims.HIDDEN.get(sid, ()))            # layers that only show while acting (speed lines)
         if clip == 'burn':
-            clip_burn(R, n)
+            clip_burn(R, n, anims.EXIT.get(sid, 'burst'))
         else:
             anims.play(R, clip, n, key, key_alpha, fx_piece)
             springs(R, n, False)        # the idle is played once now and then, from rest back to rest
-            R.fit = fit(R, n, box / 2 - .47)
+            R.fit = fit(R, n, box / 2 - .47, pin_first=clip != 'land')
     finally:
         bpy.context.preferences.edit.keyframe_new_interpolation_type = old
     sc.camera.data.ortho_scale = box

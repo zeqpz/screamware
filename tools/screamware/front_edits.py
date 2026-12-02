@@ -687,3 +687,100 @@ INDEX_AFTER += [
 // null for "no cap" - including the maxBet: 0 the live RGS sends for every mode under Gold Coins (XGC)'''),
     ('''return mx === null || (mx > 0 && b <= mx); };''', '''return mx === null || b <= mx; };'''),
 ]
+
+
+# ---- 2026-12-01 BOARD FX (Engine's review: "Poor animations"; owner: "the animations were rated poor and could be
+# improved overall ... add more fx as well"). frontend/boardfx.js draws the comic + glitch effects round and over the
+# board; these are its hooks on the round's beats - every one a call that returns at once (the round never waits on
+# an effect, except the quarter second a bonus's end page-tear takes to shut). tools/screamware/qa_boardfx.py checks.
+INDEX_AFTER += [
+    ('<script src="glitchfx.js"></script>\n', '<script src="glitchfx.js"></script>\n<script src="boardfx.js"></script>\n'),
+    # the symbols idle more often - something on the board is always moving, never a third of it at once (a phone keeps
+    # the old pace: nothing extra moving at rest there)
+    ('const SYM_IDLE_REST = [4000, 11000];   // ms an icon rests between its idle cycles, at random (the first 0 to the most after it lands)\n'
+     'const SYM_IDLE_MAX_SHARE = .2;        // at most this share of the board mid-idle at once: a start over it waits a moment',
+     '// (2026-12-01, the review\'s "poor animations": something on the board should always be moving, but never a third of\n'
+     '// it at once) A desktop rests an icon 1.5-5 s between idles with up to 30% of the board mid-idle; a phone keeps the\n'
+     '// old 4-11 s and 20% (the phone tier: as little as can be moving at rest).\n'
+     'const SYM_IDLE_REST = window.MOBILE ? [4000, 11000] : [1500, 5000];   // ms an icon rests between its idle cycles, at random (the first 0 to the most after it lands)\n'
+     'const SYM_IDLE_MAX_SHARE = window.MOBILE ? .2 : .3;   // at most this share of the board mid-idle at once: a start over it waits a moment'),
+    # a cluster pays: its sound effect, a shock ring, splats and pixels, the window shakes, a scanline sweep
+    ('      const winX = cents(w.win) / Math.max(1, bet()), big = Math.min(1, Math.log10(1 + Math.max(0, winX)) / 2);   // 1x .15, 10x .52, 100x 1\n',
+     '      const winX = cents(w.win) / Math.max(1, bet()), big = Math.min(1, Math.log10(1 + Math.max(0, winX)) / 2);   // 1x .15, 10x .52, 100x 1\n'
+     '      if (window.BoardFX) BoardFX.cluster(w.positions.map(rc), w.symbol, size, winX);   // AAAH! ZZAP! SHNK! ... (boardfx.js)\n'),
+    # a fast fall gets comic speed lines (.cell.tdrop.spd::before, desktop)
+    ('  cell.style.setProperty("--bnc", (.45 + .55 * blur).toFixed(2));\n  return time;',
+     '  cell.style.setProperty("--bnc", (.45 + .55 * blur).toFixed(2));\n'
+     '  cell.classList.toggle("spd", blur > .4);   // a fast fall: comic speed lines over it (boardfx.js, desktop)\n  return time;'),
+    # the reveal: paper dust where each tile lands; a scatter switches on like a CRT
+    ('      landFoley(shownSym[r] && shownSym[r][y], r);   // what it is made of, where it is\n',
+     '      landFoley(shownSym[r] && shownSym[r][y], r);   // what it is made of, where it is\n'
+     '      if (window.BoardFX) BoardFX.dust(r, y, true);\n'),
+    ('        c.classList.add("scatland");\n',
+     '        c.classList.add("scatland");\n        if (window.BoardFX) BoardFX.scatter(r, y, crew ? "BS" : "DS");   // a CRT switching on in its cell\n'),
+    # two scatters down: TV static over the reels still to land, until their icons come in
+    ('    goldReels.forEach(el => { el.classList.add("antic"); anticOn(el); });',
+     '    goldReels.forEach(el => { el.classList.add("antic"); anticOn(el); if (window.BoardFX) BoardFX.staticOn(el); });'),
+    ('        later(allOut + inExtra, () => reel.style.setProperty("--tempo", String(tt)));   // (the fall reads the reel\'s clock)',
+     '        later(allOut + inExtra, () => { reel.style.setProperty("--tempo", String(tt)); if (window.BoardFX) BoardFX.staticOff(reel); });   // (the fall reads the reel\'s clock; the static clears as its icons come in)'),
+    ('function anticOff(reel) {\n', 'function anticOff(reel) {\n  if (window.BoardFX) BoardFX.staticOff(reel);\n'),
+    # the tumble's refill: dust as each tile lands (a scatter: its CRT), and the board's tiny bounce as it settles
+    ('          landFoley(l.sym, l.reel);\n',
+     '          landFoley(l.sym, l.reel);\n'
+     '          if (window.BoardFX) { BoardFX.dust(l.reel, l.row); if (l.sym && (l.sym.name === "BS" || l.sym.name === "DS")) BoardFX.scatter(l.reel, l.row, l.sym.name); }\n'),
+    ('    await delay(500 * slowest);\n    eachCell((el, r, y) => {',
+     '    await delay(500 * slowest);\n    if (window.BoardFX && landers.length) BoardFX.settle();   // the refill settles with a tiny bounce\n    eachCell((el, r, y) => {'),
+    # a cell multiplier goes up: its badge glitches, pixels fly off it
+    ('  if (pop && v >= 2) bumpBadge(r, y);\n}',
+     '  if (pop && v >= 2) { bumpBadge(r, y); if (window.BoardFX) BoardFX.multUp(r, y, v); }\n}'),
+    # the Glitch Bomb: KA-BLAM!, a shockwave, debris (the base game and DATA DUMP)
+    ('      sfx("zippoBurn");\n      fireBox((ev.cells || []).map(rc));\n',
+     '      sfx("zippoBurn");\n      fireBox((ev.cells || []).map(rc));\n      if (window.BoardFX) BoardFX.bomb((ev.cells || []).map(rc), rc(ev));\n'),
+    ('    fireBox(area);\n', '    fireBox(area);\n    if (window.BoardFX) BoardFX.bomb(area, rc(ev));\n'),
+    # a DEL / ALL key: its command typed into a DOS window by the key, then the wipe
+    ('      const card = scratchCard(ev, gold);\n',
+     '      const card = scratchCard(ev, gold);\n'
+     '      if (window.BoardFX) BoardFX.command(rc(ev), gold ? ["SELECT ALL", "DEL *.*"] : ["DEL *." + (ev.target ? (SYM[ev.target] || { label: ev.target }).label : "NUL")],\n'
+     '        (ev.burned || []).length, gold);\n'),
+    ('    tick(`<b>${ev.kind === "gold" ? "GOLD ALL KEY" : "DEL KEY"}</b> collects`);',
+     '    if (window.BoardFX) BoardFX.command(me, ev.kind === "gold" ? ["SELECT ALL", "COPY *.*"] : ["COPY *.CHIP"], (ev.collected || []).length, ev.kind === "gold", "COPIED");\n'
+     '    tick(`<b>${ev.kind === "gold" ? "GOLD ALL KEY" : "DEL KEY"}</b> collects`);'),
+    # the Upload Tower's beam: sparks off its falling front
+    ('  const breaks = [...(ev.burned || []), ev], dropMs = REDUCED_MOTION ? 0 : 520 * tempo();\n',
+     '  const breaks = [...(ev.burned || []), ev], dropMs = REDUCED_MOTION ? 0 : 520 * tempo();\n'
+     '  if (window.BoardFX) BoardFX.beam({ x: col.x + col.w / 2 - bw / 2, y: col.y - pb.h * .16, w: bw, h: bh }, dropMs, full);   // sparks off its front\n'),
+    # the scatters that start a bonus shout
+    ('    Cam.trigger(cells, ev.symbol === "DS");\n',
+     '    Cam.trigger(cells, ev.symbol === "DS");\n    if (window.BoardFX) BoardFX.trigger((ev.positions || []).map(rc), ev.symbol);   // SCREEE! / FLATLINE!\n'),
+    ('      Cam.trigger(cells);\n      charReact("bonus");\n',
+     '      Cam.trigger(cells);\n      if (window.BoardFX) BoardFX.trigger(ev.positions.map(rc), "BS");\n      charReact("bonus");\n'),
+    # a big-win tier crossed: the sunburst, the confetti, the screen-wide tear
+    ('  if (window.GlitchFX) { GlitchFX.burst(null, 240 + lvl * 70, 1.3 + lvl * .45); GlitchFX.popups(3 + lvl * 3); }\n  Cam.headline(lvl);',
+     '  if (window.GlitchFX) { GlitchFX.burst(null, 240 + lvl * 70, 1.3 + lvl * .45); GlitchFX.popups(3 + lvl * 3); }\n'
+     '  if (window.BoardFX) BoardFX.tier(wrap, head, lvl);   // a halftone sunburst behind the title, pixel confetti, a screen-wide tear\n'
+     '  Cam.headline(lvl);'),
+    # the bonus: a page of the comic torn shut and ripped open into its intro, out of it, and at its end
+    ('    wrap.classList.add("black");                // the game fades to black\n',
+     '    wrap.classList.add("black");                // the game fades to black\n'
+     '    // (boardfx.js) under a page of the comic torn shut, ripped open onto the wall as it comes up (a desktop\'s)\n'
+     '    if (window.BoardFX) BoardFX.pageTear({ fillup: "#FFE312", premium: "#1FC8FF", midnight: "#FF2E93" }[kind] || "#B8FF1F", T("MEANWHILE..."), 560);\n'),
+    ('      wrap.classList.remove("up");             // the wall and the words fade to black\n',
+     '      wrap.classList.remove("up");             // the wall and the words fade to black\n'
+     '      if (window.BoardFX) BoardFX.pageTear({ fillup: "#FFE312", premium: "#1FC8FF", midnight: "#FF2E93" }[kind] || "#B8FF1F", "", 760);\n'),
+    ('    await totalWinScreen(cents(ev.amount), { total: true });\n    bonusOver();',
+     '    await totalWinScreen(cents(ev.amount), { total: true });\n'
+     '    if (window.BoardFX) await BoardFX.pageTear(null, T("LATER..."), 640 * tempo());   // the bonus board goes under a torn page\n'
+     '    bonusOver();'),
+]
+
+# ---------------------------------------------------------------- 2026-12-01, the symbol animations pass 2
+# The idles are now 32 frames at the full 30 fps (pack_sym.py), held cut out at screen size: twice the frames, twice
+# the memory. A phone plays no idle at all (memory/ios-phone-tier-rules: nothing animating at rest on a phone), so it
+# never fetches the idle sheets either - its symbol memory ends up below what it was before this pass.
+INDEX_AFTER += [
+    ('for (const clip of ["hit", "idle", "burn"]) await Promise.all(',
+     'for (const clip of (window.MOBILE ? ["hit", "burn"] : ["hit", "idle", "burn"])) await Promise.all('),
+    ('  if (document.hidden || REDUCED_MOTION) return;\n  const now = performance.now();\n  let idling = 0;',
+     '  if (document.hidden || REDUCED_MOTION || window.MOBILE) return;   // a phone rests: no idles (see the preload)\n'
+     '  const now = performance.now();\n  let idling = 0;'),
+]

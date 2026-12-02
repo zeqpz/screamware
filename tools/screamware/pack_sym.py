@@ -78,6 +78,38 @@ def sticker(art, px):
     return over(out, art)
 
 
+def echoes(frames, spot, clip):
+    """Motion echoes (2026-12-01): on a frame where the sticker TRAVELS fast (its silhouette's centre moved more than
+    ECHO_MIN of its width since the frame before), that earlier frame is laid UNDER it as a flat silhouette in the
+    symbol's spot colour, like an off-register comic print of a fast move. A frame that only stretches in place gets
+    none (an echo there read as a halo). Never on the first or last frame (the rest poses stay clean)."""
+    if clip not in ('hit', 'land'):
+        return frames
+    sp = np.array([int(spot[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255.0
+    A = [f[..., 3] for f in frames]
+
+    def centre(a):
+        ys, xs = np.nonzero(a > .5)
+        return (xs.mean(), ys.mean(), xs.max() - xs.min() + 1) if len(xs) else (0, 0, 1)
+    C_ = [centre(a) for a in A]
+    out = list(frames)
+    n = len(frames)
+    for t in range(2, n - 1):
+        (x1, y1, w1), (x0, y0, _) = C_[t], C_[t - 1]
+        moved = math.hypot(x1 - x0, y1 - y0) / max(1.0, w1)
+        if moved < ECHO_MIN:
+            continue
+        k = min(1.0, (moved - ECHO_MIN) / ECHO_MIN)
+        g = np.zeros_like(out[t])
+        g[..., :3] = sp
+        g[..., 3] = np.clip(A[t - 1], 0, 1) * .5 * k
+        out[t] = over(g, out[t])
+    return out
+
+
+ECHO_MIN = .035
+
+
 def finish(sid, clip):
     d = os.path.join(REN, sid, clip)
     meta = json.load(open(os.path.join(d, 'clip.json')))
@@ -85,10 +117,15 @@ def finish(sid, clip):
     os.makedirs(out, exist_ok=True)
     for old in os.listdir(out):
         os.remove(os.path.join(out, old))
-    frames = []
+    frames, raw = [], []
     for f in range(meta['frames']):
         name = '%04d.png' % f
         fr = sticker(load(os.path.join(d, 'art', name)), meta['px'])
+        raw.append(fr)
+    raw = echoes(raw, meta.get('spot', '#FFFFFF'), clip)
+    for f in range(meta['frames']):
+        name = '%04d.png' % f
+        fr = raw[f]
         if 'fxb' in meta['passes']:
             fr = over(load(os.path.join(d, 'fxb', name)), fr)
         if 'fxf' in meta['passes']:
@@ -159,8 +196,7 @@ def main():
         for clip in CLIPS:
             meta = json.load(open(os.path.join(FIN, sid, clip, 'clip.json')))
             fs, fps = fr[clip], meta['fps']
-            if clip == 'idle':
-                fs, fps = fs[::2], fps / 2
+            # (2026-12-01: the idle is packed at its full 30 fps - Engine's reviewers mark a low-framerate idle down)
             use[clip] = fs
             e['clips'][clip] = {'frames': len(fs), 'fps': fps, 'loop': clip == 'idle', 'box': meta['box']}
         for dens in man['densities']:

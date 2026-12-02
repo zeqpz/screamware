@@ -66,11 +66,22 @@ Owner, 2026-11-30: "make all animations in blender mcp, split up / skeletonize e
    `idle` (32 f, played once now and then, from rest back to rest), `hit` (28 f, the win: the Screamer screams and his
    sweat flies, the jar's lid pops and the brain is zapped, the Reaper swings and cackles, the teeth hop and chatter,
    the floppy flips, the ghost swoons, the skull laughs, the camera nods, the hourglass turns over, the bomb swells
-   and flashes, the keys are pressed twice, the tower strobes, the chips hop, the screens scream). The exit (`burn`,
-   20 f) is the same for all: a colour-split shiver, the picture torn into rows, a flash, a burst into pixels of itself.
+   and flashes, the keys are pressed twice, the tower strobes, the chips hop, the screens scream).
+   **Pass 2 (2026-12-01, after Engine's "Poor animations"):** every symbol LANDS its own way (the jar's lid clanks, the
+   scythe rocks, the teeth clack, the screens power on like a CRT, the camera swings on its bracket); every win is
+   acted about twice as big with an animator's spacing - anticipation, an ease-out snap into the action, a held and
+   vibrating climax, overshoot and a damped settle - with an impact flash that lifts the colours but never greys the
+   ink, and comic FX timed to the accent (a burst behind, a halftone shock ring, impact lines, pixels). The win box is
+   14 units (was 13), the landing's 13 (was 12).
+   The exit (`burn`, 20 f) has five styles (`anims.EXIT`): **burst** (premiums, chips, tower: a colour-split shiver,
+   torn into rows, a burst of its own pixels), **boom** (the bomb, bigger, with impact lines), **crumble** (the pixel
+   lows: their big pixels drop away row by row like deleted data), **zap** (the screens and the camera: a CRT switched
+   off - squashed to a bright line, the line to a dot, the dot pops), **wipe** (the DEL / ALL keys: deleted line by
+   line under a white scan bar).
 5. `tools/screamware/pack_sym.py` puts the white border and keyline back on every rendered FRAME (so the border hugs
-   a jaw as it drops), lays the effects behind and in front, checks that every clip starts and ends on the rest pose
-   and nothing touches its box, and writes `frontend/assets/sym/d*/<ID>_<clip>.webp`, the manifest and
+   a jaw as it drops), adds a motion echo in the spot colour under a frame where the sticker travels fast, lays the
+   effects behind and in front, checks that every clip starts and ends on the rest pose and nothing touches its box,
+   and writes `frontend/assets/sym/d*/<ID>_<clip>.webp` (the idle at its full 30 fps since pass 2), the manifest and
    `frontend/assets/flat/<ID>.webp`. Then `tools/highpeaks/align_clips.py` and `centre_symbols.py` as before.
 
 Working files are not in git (`art/screamware/parts`, `renders`, `final`, `qa`): steps 2-5 rebuild them. The rigs
@@ -89,6 +100,7 @@ window frame, jackpot pop-up windows, cards, lettering) from `art/screamware/raw
 | `frontend/glitchfx.js` | `GlitchFX.burst / blocks / popups / wipe / scanlines / haunt`: colour-split tears, pixel blocks, the cascade of joke error windows on big wins, torn-strip and halftone wipes between scenes |
 | `frontend/scenelife.js` | the scenes' life, inside the picture: hacked windows and the billboard flicker and flash, monitors roll, MELTDOWN's lightning |
 | `frontend/uplink.js` | the Upload Tower's beam (was `icebong.js`) |
+| `frontend/boardfx.js` | `BoardFX`: the comic + glitch effects on the round's beats - a sound effect per paid cluster (AAAH! ZZAP! SHNK! ...) with a halftone shock ring, ink splats and pixels, the window's shake and a scanline sweep; speed lines and paper dust on the falls; badge slice-glitches; a CRT flash per scatter and TV static on the reels still to land; KA-BLAM!; the DEL / ALL key's typed DOS command; sparks off the upload beam; the big win's sunburst, confetti and screen tear; the page tear into, out of and after a bonus. One particle canvas on a desktop, none on a phone. Hooks: `front_edits.py` (BOARD FX block); pictures: `tools/screamware/fx_sprites.py` -> `assets/fx/noise.webp`, `sun.webp`; checks: `qa_shots.py fx_*`, `qa_burst_wipe.py` |
 
 A phone (`window.MOBILE`, `html.mob`) gets the cheap versions only: no scene canvas, no filters or
 blend modes, nothing moving at rest. The deeper phone work the sister games got after their iPhone reviews (streamed
