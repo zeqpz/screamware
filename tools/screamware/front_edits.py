@@ -367,6 +367,57 @@ const LAND_PITCH = { H1: 1, H3: .84, H2: .86, L5: 1.08, H4: 1, L3: .9, BS: .8, D
      '  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, shardCanvas.width, shardCanvas.height); c.restore();\n'
      '}\n'
      'function burstStep() {\n'),
+    # ---------------------------------------------------------------- the loading screen: the wordmark and the bar only
+    # (Engine review of the sister game Shark Drift, 2026-12-03: "Please remove the (c) 2026 SMUKIEZ - ALL RIGHTS
+    # RESERVED line from the loading screen. The Engine disclaimer text also does not need to be shown on the loading
+    # screen, it is enough to have it in the Game Info." - as zeqpz/sharkdrift d69bc5b). The copyright line (.introtm,
+    # its roll-up in runIntro) and the disclaimer (#introMsg) go, with their CSS; the disclaimer stays in rules.js.
+    ("""  .introtm {
+    position: absolute; left: 0; right: 0; top: calc(50% + var(--iw) * .21); z-index: 1; overflow: hidden;
+    display: flex; justify-content: center; pointer-events: none;
+  }
+  .introtm span {
+    display: block; padding: .2em 0 .3em; transform: translateY(120%);
+    font: 600 clamp(9px, calc(var(--iw) * .016), 15px)/1.2 var(--plain); letter-spacing: .34em; text-transform: uppercase; color: #a9a9a9;
+  }
+""", ""),
+    ("""  /* the foot: the loading bar, a hair of white that fills as the game's pieces arrive, and the
+     disclosure under it in small type, where it can be read and ignored */
+""", """  /* the foot: the loading bar, a hair of white that fills as the game's pieces arrive (the disclosure is in the
+     game information only - Engine review 2026-12-03) */
+"""),
+    ("""  .intromsg {
+    max-width: 620px; margin: 0;
+    font-family: var(--plain); font-size: 9.5px; line-height: 1.7; color: #6c6c6c;
+  }
+""", ""),
+    ("  .intro.static .introtm span { transform: none; }\n", ""),
+    ("over them, and nothing scrolls. The disclosure under the loading bar shrinks to fit. */", "over them, and nothing scrolls. */"),
+    ("    .intromsg { font-size: clamp(6.5px, 2.4vh, 9.5px); line-height: 1.45; margin-top: 1.4vh; max-width: 92vw; }\n", ""),
+    (".intro, .intrologo, .intromsg, .introbar, .introfill { transition: none !important; }",
+     ".intro, .intrologo, .introbar, .introfill { transition: none !important; }"),
+    ("glow comes up and a small trademark line rolls up underneath; then it holds while the loading",
+     "glow comes up and the TM pops on by the arrow; then it holds while the loading"),
+    ("the trademark: a TM by the arrow and a line under the word that rolls up into view */", "the trademark: a TM by the arrow */"),
+    ("""  <!-- the studio ident (runIntro): SMUKIEZ dropped in letter by letter (zeqpz/orleans' Fredoka letters), a trademark line, the loading bar -->\n""",
+     """  <!-- the studio ident (runIntro): SMUKIEZ dropped in letter by letter (zeqpz/orleans' Fredoka letters), the loading bar.
+       (Engine review 2026-12-03: no copyright line and no disclaimer here - the disclaimer is in the game information) -->\n"""),
+    ("""    <div class="introtm" aria-hidden="true"><span>&copy; 2026 Smukiez &middot; All rights reserved</span></div>\n""", ""),
+    ("""  <p class="intromsg" id="introMsg">Malfunction voids all wins and plays. A consistent internet
+  connection is required. In the event of a disconnection, reload the game to finish any
+  uncompleted rounds. The expected return is calculated over many plays. The game display is not
+  representative of any physical device and is for illustrative purposes only. Winnings are
+  settled according to the amount received from the Remote Game Server and not from events within
+  the web browser. TM and &copy; 2026 Engine.</p>
+""", ""),
+    ("  // the glow comes up and the trademark rolls up underneath on the shimmer.", "  // the glow comes up and the TM pops on with the shimmer."),
+    ("""    after(landed + 760, () => {   // the trademark rolls up underneath, and the TM pops on by the arrow
+      const line = wrap.querySelector(".introtm span"), tm = pieceEl.tm;
+      if (line) line.animate([{ transform: "translateY(120%)" }, { transform: "translateY(-12%)", offset: .7 }, { transform: "none" }],
+                             { duration: 620, easing: "cubic-bezier(.2, .8, .3, 1)", fill: "both" });
+""", """    after(landed + 760, () => {   // the TM pops on by the arrow
+      const tm = pieceEl.tm;
+"""),
 ]
 
 # ============================================================================ index.html: whole blocks (start marker, end marker, new)
