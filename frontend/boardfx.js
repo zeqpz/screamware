@@ -7,7 +7,7 @@
      cluster(rcs, sym, size, winX)   a cluster pays: its sound effect (AAAH! ZZAP! SHNK! ...) on a jagged starburst
                                      pops in by the win figure, wobbles and tears in two; a halftone shock ring and
                                      ink splats and pixels thrown from it; the board window shakes by the win's size,
-                                     a scanline sweep runs down it, a big one splits its colours (GlitchFX)
+                                     a big one splits its colours (GlitchFX); the icons break apart under it (index.html)
      dust(r, y, light)               a tile lands: a puff of paper dust at its foot (desktop)
      settle()                        a tumble has settled: the board gives a tiny bounce
      multUp(r, y, v)                 a cell multiplier goes up: its badge glitches (slices offset), pixel sparks fly
@@ -349,7 +349,7 @@
     } else if (it.kind === "flash") {
       const r = it.r * (.7 + .5 * (1 - Math.pow(1 - p, 3)));
       g.globalCompositeOperation = "lighter";
-      g.globalAlpha = .75 * Math.pow(1 - p, 2);
+      g.globalAlpha = .45 * Math.pow(1 - p, 2);
       g.drawImage(glowSpr(it.col), it.x - r, it.y - r, r * 2, r * 2);
       g.globalCompositeOperation = "source-over";
     } else if (it.kind === "word") {
@@ -420,7 +420,7 @@
     const spr = wordSprite(text, col), k = K();
     if (!LITE) {
       if (!layer()) return;
-      items.push({ kind: "word", spr, x, y, h, rot, t0: clock(), dur: 900 * k, tear: tearLine(spr) });
+      items.push({ kind: "word", spr, x, y, h, rot, t0: clock(), dur: 760 * k, tear: tearLine(spr) });
       kick();
       return;
     }
@@ -436,7 +436,7 @@
     Object.assign(img.style, { left: (x - w / 2).toFixed(1) + "px", top: (y - h / 2).toFixed(1) + "px", width: w.toFixed(1) + "px", height: h.toFixed(1) + "px" });
     fx.appendChild(img);
     phoneWords++;
-    const ms = 900 * k, R = r => `rotate(${(rot + r).toFixed(1)}deg)`;
+    const ms = 760 * k, R = r => `rotate(${(rot + r).toFixed(1)}deg)`;
     img.animate([
       { transform: `scale(.25) ${R(-16)}`, opacity: 0 },
       { transform: `scale(1.14) ${R(3)}`, opacity: 1, offset: .12 },
@@ -524,23 +524,23 @@
     rcs.forEach(([r, y], i) => { const d = (r - mr) ** 2 + (y - my) ** 2; if (d < bd) { bd = d; best = i; } });
     const cb = boxes[best], up = rcs[best][1] > 0 ? -1 : 1;
     const spr = wordSprite(WORDS[sym] || "WHAM!", col);
-    const h = Math.min(chh * (1.45 + .85 * sz + .4 * big), cw * 4.4 * spr.h / spr.w);   // by the cluster's size and worth
+    // (owner, 2026-12-02: "the kaboom FX are covering our exit animations - make them smaller") about 0.6 of its old size
+    const h = Math.min(chh * (.85 + .45 * sz + .25 * big), cw * 2.6 * spr.h / spr.w);   // by the cluster's size and worth
     const bdEl = el("board"), bw = bdEl ? bdEl.offsetWidth : 1000, w = h * spr.w / spr.h;
     const x = clamp(cb.x + cb.w / 2, w / 2 - PAD * .6, bw - w / 2 + PAD * .6), y = cb.y + cb.h / 2 + up * chh * .98;
     shout(WORDS[sym] || "WHAM!", col, x, y, h);
     shake(.15 + .85 * pw);
-    sweep(col, 460);
+    // (2026-12-02) no scanline sweep in the colour over the whole board, and no flash: they washed the board in green
     if (pw > .45 && window.GlitchFX) GlitchFX.burst(el("board"), 200, 1.15);   // a big one: the board splits its colours
     if (LITE || !layer()) return;
     const t0 = clock();
-    items.push({ kind: "ring", spr: ringSprite(col), x: C.mx, y: C.my, r0: cw * .3, r1: Math.max(C.w, C.h) * .5 + cw * (.6 + .5 * pw), t0, dur: 560 * k, a: .82 });
-    if (pw > .3) items.push({ kind: "ring", spr: ringSprite(PAPER), x: C.mx, y: C.my, r0: cw * .2, r1: Math.max(C.w, C.h) * .45 + cw * .5, t0: t0 + 70 * k, dur: 480 * k, a: .7 });
-    items.push({ kind: "flash", col, x: C.mx, y: C.my, r: cw * (.8 + .6 * pw), t0, dur: 260 * k });
+    items.push({ kind: "ring", spr: ringSprite(col), x: C.mx, y: C.my, r0: cw * .2, r1: Math.max(C.w, C.h) * .32 + cw * (.25 + .25 * pw), t0, dur: 560 * k, a: .5 });
+    if (pw > .3) items.push({ kind: "ring", spr: ringSprite(PAPER), x: C.mx, y: C.my, r0: cw * .15, r1: Math.max(C.w, C.h) * .28 + cw * .2, t0: t0 + 70 * k, dur: 480 * k, a: .4 });
     // ink splats from the cluster, and pixels off every one of its tiles
-    const nSplat = Math.round(4 + 8 * pw);
-    for (let i = 0; i < nSplat; i++) { const b = pick(boxes); splatsOut(b.x + b.w / 2, b.y + b.h / 2, 1, col, (5 + 5 * pw) / k, cw * rand(.16, .3), 700 * k); }
-    const per = Math.max(1, Math.min(4, Math.round(70 / boxes.length)));
-    for (const b of boxes) pixels(b.x + b.w / 2, b.y + b.h / 2, per, [col, col, PAPER, INK], (3.5 + 3 * pw) / k, Math.max(4, cw * .065), 640 * k, 2);
+    const nSplat = Math.round(2 + 3 * pw);
+    for (let i = 0; i < nSplat; i++) { const b = pick(boxes); splatsOut(b.x + b.w / 2, b.y + b.h / 2, 1, col, (5 + 5 * pw) / k, cw * rand(.1, .18), 700 * k); }
+    const per = Math.max(1, Math.min(2, Math.round(24 / boxes.length)));
+    for (const b of boxes) pixels(b.x + b.w / 2, b.y + b.h / 2, per, [col, col, PAPER, INK], (3.5 + 3 * pw) / k, Math.max(3, cw * .045), 640 * k, 2);
     kick();
   }
 
@@ -640,18 +640,18 @@
     if (!b) return;
     count("bomb");
     const area = (cells && cells.length ? cells : [me]).map(([r, y]) => boxOf(r, y)), C = centreOf(area), k = K();
-    shout("KA-BLAM!", "#FFE312", b.x + b.w / 2, b.y + b.h / 2, Math.min(b.h * 2.2, b.w * 4.6 * 245 / 640), rand(-9, 9));
+    shout("KA-BLAM!", "#FFE312", b.x + b.w / 2, b.y + b.h / 2, Math.min(b.h * 1.3, b.w * 2.8 * 245 / 640), rand(-9, 9));   // (2026-12-02: smaller)
     shake(1);
     if (LITE || !layer()) return;
     const t0 = clock();
-    items.push({ kind: "flash", col: "#FFE312", x: b.x + b.w / 2, y: b.y + b.h / 2, r: b.w * 1.9, t0, dur: 320 * k });
-    items.push({ kind: "ring", spr: ringSprite("#FFE312"), x: b.x + b.w / 2, y: b.y + b.h / 2, r0: b.w * .4, r1: Math.max(C.w, C.h) * .9 + b.w, t0, dur: 600 * k });
-    items.push({ kind: "ring", spr: ringSprite("#FF2E93"), x: b.x + b.w / 2, y: b.y + b.h / 2, r0: b.w * .2, r1: Math.max(C.w, C.h) * .7 + b.w * .6, t0: t0 + 90 * k, dur: 560 * k });
+    items.push({ kind: "flash", col: "#FFE312", x: b.x + b.w / 2, y: b.y + b.h / 2, r: b.w * 1.1, t0, dur: 320 * k });
+    items.push({ kind: "ring", spr: ringSprite("#FFE312"), x: b.x + b.w / 2, y: b.y + b.h / 2, r0: b.w * .3, r1: Math.max(C.w, C.h) * .55 + b.w * .5, t0, dur: 600 * k, a: .6 });
+    items.push({ kind: "ring", spr: ringSprite("#FF2E93"), x: b.x + b.w / 2, y: b.y + b.h / 2, r0: b.w * .15, r1: Math.max(C.w, C.h) * .42 + b.w * .3, t0: t0 + 90 * k, dur: 560 * k, a: .5 });
     const cols = ["#FFE312", "#FFE312", "#FF2E93", PAPER, INK, "#B8FF1F"];
-    pixels(b.x + b.w / 2, b.y + b.h / 2, 46, cols, 8 / k, Math.max(4, b.w * .08), 760 * k, 3);
-    streaks(b.x + b.w / 2, b.y + b.h / 2, 18, ["#ffffff", "#FFE312", "#FF2E93"], 10 / k, 420 * k, 3);
-    splatsOut(b.x + b.w / 2, b.y + b.h / 2, 7, "#FFE312", 7 / k, b.w * .28, 820 * k);
-    splatsOut(b.x + b.w / 2, b.y + b.h / 2, 3, "#FF2E93", 6 / k, b.w * .22, 760 * k);
+    pixels(b.x + b.w / 2, b.y + b.h / 2, 24, cols, 8 / k, Math.max(3, b.w * .055), 760 * k, 3);
+    streaks(b.x + b.w / 2, b.y + b.h / 2, 10, ["#ffffff", "#FFE312", "#FF2E93"], 10 / k, 420 * k, 2.4);
+    splatsOut(b.x + b.w / 2, b.y + b.h / 2, 4, "#FFE312", 7 / k, b.w * .18, 820 * k);
+    splatsOut(b.x + b.w / 2, b.y + b.h / 2, 2, "#FF2E93", 6 / k, b.w * .14, 760 * k);
     kick();
   }
 
@@ -712,14 +712,14 @@
     const boxes = rcs.map(([r, y]) => boxOf(r, y)).filter(Boolean);
     if (!boxes.length) return;
     count("trigger");
-    const C = centreOf(boxes), col = SPOT[sym] || "#B8FF1F", h = boxes[0].h * 2;
+    const C = centreOf(boxes), col = SPOT[sym] || "#B8FF1F", h = boxes[0].h * 1.25;   // (2026-12-02: was 2 rows)
     // over the scatters' middle, unless that is a scatter itself: then a row above it
     const onOne = boxes.some(b => C.mx > b.x && C.mx < b.x + b.w && C.my > b.y && C.my < b.y + b.h);
     shout(WORDS[sym] || "SCREEE!", col, C.mx, C.my - (onOne ? boxes[0].h * .9 : 0), h, rand(-6, 6));
     if (LITE || !layer()) return;
     const t0 = clock(), k = K();
-    for (const b of boxes) items.push({ kind: "ring", spr: ringSprite(col), x: b.x + b.w / 2, y: b.y + b.h / 2, r0: b.w * .3, r1: b.w * 1.3, t0, dur: 600 * k });
-    for (const b of boxes) pixels(b.x + b.w / 2, b.y + b.h / 2, 8, [col, PAPER, INK], 5 / k, Math.max(4, b.w * .07), 700 * k, 2);
+    for (const b of boxes) items.push({ kind: "ring", spr: ringSprite(col), x: b.x + b.w / 2, y: b.y + b.h / 2, r0: b.w * .25, r1: b.w * .9, t0, dur: 600 * k, a: .6 });
+    for (const b of boxes) pixels(b.x + b.w / 2, b.y + b.h / 2, 5, [col, PAPER, INK], 5 / k, Math.max(3, b.w * .05), 700 * k, 2);
     kick();
   }
 
