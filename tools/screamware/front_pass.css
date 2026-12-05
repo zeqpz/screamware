@@ -98,10 +98,11 @@
   html:not(.mob) .gword { filter: drop-shadow(.06em .08em 0 rgba(0, 0, 0, .55)); }
   .totalwin .twcont, .bonusintro .bcont { font-family: var(--zine); font-weight: 700; letter-spacing: .16em; color: #F4F1E8; -webkit-text-stroke: 0;
     text-shadow: 2px 2px 0 #0B0B0D, -1px -1px 0 #0B0B0D, 0 0 12px rgba(0, 0, 0, .8); background: #0B0B0D; padding: .3em .9em; border: 2px solid #F4F1E8; display: inline-block; }
-  .bonusintro .bhow { font-family: var(--zine); font-weight: 700; color: #0B0B0D; -webkit-text-stroke: 0; text-shadow: none; background: #F4F1E8; border: 3px solid #0B0B0D;
+  /* (owner, 2026-12-02) white lettering on the box's dark plate: black ink on it could not be read */
+  .bonusintro .bhow { font-family: var(--zine); font-weight: 700; color: #F4F1E8; -webkit-text-stroke: 0; text-shadow: 2px 2px 0 #0B0B0D; background: #0B0B0D; border: 3px solid #0B0B0D;
     box-shadow: 6px 6px 0 #0B0B0D; padding: 1.4vh 1.8vw; letter-spacing: 0; line-height: 1.38; }
   .bonusintro .bhow b { font-family: var(--zine); color: #0B0B0D; background: var(--bk, #B8FF1F); padding: 0 .25em; letter-spacing: 0; -webkit-text-stroke: 0; font-size: 1em; }
-  .bonusintro .bhow strong { color: #0B0B0D; -webkit-text-stroke: 0; letter-spacing: .12em; text-transform: uppercase; border-bottom: 3px solid #0B0B0D; }
+  .bonusintro .bhow strong { color: #F4F1E8; -webkit-text-stroke: 0; letter-spacing: .12em; text-transform: uppercase; border-bottom: 3px solid var(--bk, #B8FF1F); }
   .bonusintro.k-fillup { --bk: #FFE312; --bglow: 255, 227, 18; }
   .bonusintro.k-premium { --bk: #1FC8FF; --bglow: 31, 200, 255; }
   .bonusintro.k-midnight { --bk: #FF2E93; --bglow: 255, 46, 147; }

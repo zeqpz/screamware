@@ -835,3 +835,120 @@ INDEX_AFTER += [
      '  if (document.hidden || REDUCED_MOTION || window.MOBILE) return;   // a phone rests: no idles (see the preload)\n'
      '  const now = performance.now();\n  let idling = 0;'),
 ]
+
+# ---------------------------------------------------------------- owner, 2026-12-02 (zeqpz/screamware 3f58714)
+# Made on GitHub by hand in frontend/index.html; carried into the generator here (2026-12-05) so a regenerated page keeps
+# it - the generator then reproduced 3f58714's page (with d2ae493's loading screen) byte for byte. The bonus screen's
+# white how-it-works lettering is in front_pass.css; the smaller kaboom is in boardfx.js.
+# - "The kaboom FX are covering over our original exit animations ... make them smaller" / "When the kaboom covers
+#   everything green get rid of that part and just make the animations break apart the same time as the kaboom": no
+#   green frame glow (boardFlash) or tile glows (glowTiles) on a cluster; the paid icons play their exit clip as the
+#   word goes off (breakCells), and the tumble's break skips them. DATA DUMP keeps the old act (its chips stay put).
+# - "Make the normal gameplay 30% faster": BASE_PACE = 1/1.3; clipWait() lets a step wait for a whole symbol clip.
+# - the bonus screen's how-it-works box glitches (GlitchFX.burst, quiet) every 2.6-4.2 s while it waits.
+# - "Add a slight zoom in with the cinematic camera to the FS / XFS symbols": Cam.scatter (reveal and tumble landings).
+INDEX_AFTER += [
+    ('  .cell.burning .ico { filter: none; }   /* (SCREAMWARE: no frost glow - the exit clip is its own glitch tear and pixel burst) */\n',
+     '  .cell.burning .ico { filter: none; }   /* (SCREAMWARE: no frost glow - the exit clip is its own glitch tear and pixel burst) */\n'
+     '  .cell.burning .wfxb, .cell.burning .wfx { display: none !important; }   /* (2026-12-02) the win sparkle never covers the break */\n'),
+    ('const tempo = () => (state.skip || $("turbo").checked) ? TEMPO_FAST : state.bonus === "fillup" ? BONUS_PACE : 1;\n',
+     '// The normal pace (owner, 2026-12-02: "make the normal gameplay 30% faster"): the base game and the two bonuses that\n'
+     "// play at its pace run every hold, wait and CSS animation 1.3x faster. The symbols' own clips keep their speed, and a\n"
+     '// step that waits for one waits for all of it (clipWait), so a win act or an exit is never cut short by the faster pace.\n'
+     'const BASE_PACE = 1 / 1.3;\n'
+     'const tempo = () => (state.skip || $("turbo").checked) ? TEMPO_FAST : state.bonus === "fillup" ? BONUS_PACE : BASE_PACE;\n'),
+    ('const hold = ms => new Promise(r => setTimeout(r, ms * tempo())).then(() => Pause.gate());   // never collapses, only quickens\n',
+     'const hold = ms => new Promise(r => setTimeout(r, ms * tempo())).then(() => Pause.gate());   // never collapses, only quickens\n'
+     "// A symbol clip's own length, in real ms (clips never speed up): at the normal pace a step waits at least this long, so\n"
+     '// the clip plays out in full. Rapid and Skip hurry on as before (they never waited for whole clips).\n'
+     'const clipWait = ms => (ms > 0 && tempo() > TEMPO_FAST) ? new Promise(r => setTimeout(r, ms)) : null;\n'),
+    ('  }\n'
+     '  // home: back to rest, and the animations dropped once there (nothing left on the layers)\n',
+     '  }\n'
+     '  // an FS / XFS landing (owner, 2026-12-02: "add a slight zoom in with the cinematic camera to the FS / XFS symbols"):\n'
+     '  // in on it - a touch more for the XFS - then home again by itself, so it never leaves the board zoomed; a cluster,\n'
+     '  // a bonus trigger or rest() takes over from wherever it is\n'
+     '  function scatter(el, extreme = false) {\n'
+     '    if (!ready()) return;\n'
+     '    const F = centreOf([el]);\n'
+     '    if (!F) return;\n'
+     '    const to = aim(F, 1 + amp(extreme ? .15 : .12), .18, 0);\n'
+     '    const inn = 380 * sp(), all = inn + 1300 * sp();\n'
+     '    const mine = play(spring(t => t < inn ? to : REST, all, t => t < inn ? 300 * sp() : 650 * sp()), all);\n'
+     '    setTimeout(() => { if (gen === mine) reset(); }, all + 40);\n'
+     '  }\n'
+     '  // home: back to rest, and the animations dropped once there (nothing left on the layers)\n'),
+    ('  return { cluster, punch, quake, sweep, trigger, headline, rest, reset, restRect, pose };\n',
+     '  return { cluster, punch, quake, sweep, trigger, scatter, headline, rest, reset, restRect, pose };\n'),
+    ('        if (window.BoardFX) BoardFX.scatter(r, y, crew ? "BS" : "DS");   // a CRT switching on in its cell\n',
+     '        if (window.BoardFX) BoardFX.scatter(r, y, crew ? "BS" : "DS");   // a CRT switching on in its cell\n'
+     '        Cam.scatter(c, !crew);   // and the camera leans in on it (FS; a touch more for the XFS)\n'),
+    ('}\n'
+     'function flashCells(list, colour = "#B8FF1F") {\n',
+     '}\n'
+     '// A paid cluster breaking apart on its kaboom (winInfo): each icon plays its exit clip (burn) along the cluster with a\n'
+     "// small stagger and its break sound, and its cell is emptied just before the clip's last frame - the same path as a\n"
+     "// tumble's break (tumbleBoard), which then skips these cells. A cell is marked (_burnT) at once, so nothing breaks it\n"
+     "// twice; an icon whose exit sheet is not in yet is left for the tumble's own break. Returns when the last one is done.\n"
+     'function breakCells(positions) {\n'
+     '  const list = (positions || []).map(rc).filter(([r, y]) => shownSym[r] && shownSym[r][y] && shownSym[r][y].name !== "X" && !cellEls[r][y]._burnT);\n'
+     '  const gap = Math.min(40, Math.floor(300 / Math.max(1, list.length))) * tempo();\n'
+     '  const vol = Math.max(.5, 1 / Math.sqrt(Math.max(1, list.length / 5)));\n'
+     '  let end = 0, i = 0;\n'
+     '  for (const [r, y] of list) {\n'
+     '    const cell = cellEls[r][y], rig = rigOf(cell), clip = CLIP_OF.burn || "burn";\n'
+     '    const sheet = rig && SYMF.sheets.get(rig._name + "_" + clip), ms = winClipMs([cell], "burn");\n'
+     '    if (!ms || !sheet || !sheet.ok || REDUCED_MOTION) continue;\n'
+     '    const at0 = i * gap, rate = (.94 + Math.random() * .14) * .94 * (1 + Math.min(i, 8) * .007);\n'
+     '    i++;\n'
+     '    end = Math.max(end, at0 + ms);\n'
+     '    clearTimeout(cell._burnT);\n'
+     '    cell._burnT = setTimeout(() => { cell._burnT = 0; setCell(r, y, { name: "X" }); cell.classList.remove("burning"); }, at0 + ms * .96);\n'
+     '    setTimeout(() => {\n'
+     '      if (!cell._burnT) return;   // the cell was filled again meanwhile (setCell clears the mark)\n'
+     '      cell.classList.add("burning");\n'
+     '      rigPlay(cell, "burn");\n'
+     '      setTimeout(() => { sfxGap("iceBreak", 30, rate, { pan: sndPan(r), vol }); multEls[r][y].classList.add("bare"); }, 200 * tempo());   // frame 6: it bursts\n'
+     '    }, at0);\n'
+     '  }\n'
+     '  return end;\n'
+     '}\n'
+     'function flashCells(list, colour = "#B8FF1F") {\n'),
+    ('    boardFlash("win", ev.wins.length);\n',
+     '    // (owner, 2026-12-02: "when the kaboom covers everything green get rid of that part") no green frame glow and no\n'
+     '    // green tile glows on a cluster any more (boardFlash / glowTiles); the kaboom itself is smaller (boardfx.js)\n'),
+    ('      for (const p of w.positions) { const cell = at(p); winFx(cell); cell.classList.add("winhit"); rigPlay(cell, "win"); }\n',
+     '      // (owner, 2026-12-02: "just make the animations break apart the same time as the kaboom") the paid icons break\n'
+     '      // away - their own exit clip - as the sound effect goes off, instead of a win act first and the break in the\n'
+     "      // tumble (which skips a cell already broken, and drops its refill as before). DATA DUMP's chips stay put: there\n"
+     '      // the icons still act. winhit keeps them lit under the spotlight while they go.\n'
+     '      const breaks = state.bonus !== "fillup";\n'
+     '      for (const p of w.positions) { const cell = at(p); cell.classList.add("winhit"); if (!breaks) { winFx(cell); rigPlay(cell, "win"); } }\n'
+     '      const actMs = breaks ? 0 : winClipMs(w.positions.map(at));\n'),
+    ('      const drawMs = glowTiles(w.positions);\n',
+     ''),
+    ('      if (window.BoardFX) BoardFX.cluster(w.positions.map(rc), w.symbol, size, winX);   // AAAH! ZZAP! SHNK! ... (boardfx.js)\n',
+     '      if (window.BoardFX) BoardFX.cluster(w.positions.map(rc), w.symbol, size, winX);   // AAAH! ZZAP! SHNK! ... (boardfx.js)\n'
+     '      const breakMs = breaks ? breakCells(w.positions) : 0;   // ... and the cluster breaks apart with it\n'),
+    ('      const lit = w.positions.map(at);\n'
+     '      await hold(Math.max(600, drawMs + 260, winClipMs(lit) + 80, chipMs + 120));\n',
+     '      await Promise.all([hold(Math.max(600, chipMs + 120, actMs + 80)), clipWait(Math.max(actMs, breakMs) + 80)]);\n'),
+    ('      await delay(Math.max(BURST_AT + BREAK_HOLD + 240, burnMs));   // the last one has shattered and gone\n',
+     '      await Promise.all([delay(Math.max(BURST_AT + BREAK_HOLD + 240, burnMs)), clipWait(burnMs)]);   // the last one has shattered and gone\n'),
+    ('          if (window.BoardFX) { BoardFX.dust(l.reel, l.row); if (l.sym && (l.sym.name === "BS" || l.sym.name === "DS")) BoardFX.scatter(l.reel, l.row, l.sym.name); }\n',
+     '          if (window.BoardFX) { BoardFX.dust(l.reel, l.row); if (l.sym && (l.sym.name === "BS" || l.sym.name === "DS")) BoardFX.scatter(l.reel, l.row, l.sym.name); }\n'
+     '          if (l.sym && (l.sym.name === "BS" || l.sym.name === "DS")) Cam.scatter(cellEls[l.reel][l.row], l.sym.name === "DS");\n'),
+    ('      if (autoplaying()) holdTimer = setTimeout(go, Math.max(2200, 4500 * tempo()));   // quicker in Rapid, never too quick to read\n',
+     '      if (autoplaying()) holdTimer = setTimeout(go, Math.max(2200, 4500 * tempo()));   // quicker in Rapid, never too quick to read\n'
+     '      // the how-it-works box: a short burst of bad signal every 2.6-4.2 s while the screen waits for the player - quiet\n'
+     '      // (strength 1: no swish sound), lines and blocks only on a phone; first once the box has risen in (brise, ~2 s)\n'
+     '      const how = wrap.querySelector(".bhow");\n'
+     '      if (window.GlitchFX && how && !REDUCED_MOTION) {\n'
+     '        const jolt = () => {\n'
+     '          if (!wrap.isConnected || phase !== 1) return;\n'
+     '          if (!document.hidden) GlitchFX.burst(how, 180 + Math.random() * 120, 1);\n'
+     '          setTimeout(jolt, 2600 + Math.random() * 1600);\n'
+     '        };\n'
+     '        setTimeout(jolt, 2300);\n'
+     '      }\n'),
+]

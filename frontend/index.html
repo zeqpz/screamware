@@ -2870,6 +2870,7 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   @keyframes goldSweep { to { left: 110%; } }
   /* a burning symbol: the burn clip plays, its cell glows ember for the length of it */
   .cell.burning .ico { filter: none; }   /* (SCREAMWARE: no frost glow - the exit clip is its own glitch tear and pixel burst) */
+  .cell.burning .wfxb, .cell.burning .wfx { display: none !important; }   /* (2026-12-02) the win sparkle never covers the break */
   /* ---------- STASH (redesigned 2026-11-10: premium fuel look) ----------
      The board: one plain navy behind the fuel-window tiles (drawn by
      paintTiles from fillup/cell.webp, tinted by what sits in them); the Buds big, their values in a
@@ -3672,10 +3673,11 @@ document.documentElement.classList.toggle("mob", window.MOBILE);
   html:not(.mob) .gword { filter: drop-shadow(.06em .08em 0 rgba(0, 0, 0, .55)); }
   .totalwin .twcont, .bonusintro .bcont { font-family: var(--zine); font-weight: 700; letter-spacing: .16em; color: #F4F1E8; -webkit-text-stroke: 0;
     text-shadow: 2px 2px 0 #0B0B0D, -1px -1px 0 #0B0B0D, 0 0 12px rgba(0, 0, 0, .8); background: #0B0B0D; padding: .3em .9em; border: 2px solid #F4F1E8; display: inline-block; }
-  .bonusintro .bhow { font-family: var(--zine); font-weight: 700; color: #0B0B0D; -webkit-text-stroke: 0; text-shadow: none; background: #F4F1E8; border: 3px solid #0B0B0D;
+  /* (owner, 2026-12-02) white lettering on the box's dark plate: black ink on it could not be read */
+  .bonusintro .bhow { font-family: var(--zine); font-weight: 700; color: #F4F1E8; -webkit-text-stroke: 0; text-shadow: 2px 2px 0 #0B0B0D; background: #0B0B0D; border: 3px solid #0B0B0D;
     box-shadow: 6px 6px 0 #0B0B0D; padding: 1.4vh 1.8vw; letter-spacing: 0; line-height: 1.38; }
   .bonusintro .bhow b { font-family: var(--zine); color: #0B0B0D; background: var(--bk, #B8FF1F); padding: 0 .25em; letter-spacing: 0; -webkit-text-stroke: 0; font-size: 1em; }
-  .bonusintro .bhow strong { color: #0B0B0D; -webkit-text-stroke: 0; letter-spacing: .12em; text-transform: uppercase; border-bottom: 3px solid #0B0B0D; }
+  .bonusintro .bhow strong { color: #F4F1E8; -webkit-text-stroke: 0; letter-spacing: .12em; text-transform: uppercase; border-bottom: 3px solid var(--bk, #B8FF1F); }
   .bonusintro.k-fillup { --bk: #FFE312; --bglow: 255, 227, 18; }
   .bonusintro.k-premium { --bk: #1FC8FF; --bglow: 31, 200, 255; }
   .bonusintro.k-midnight { --bk: #FF2E93; --bglow: 255, 46, 147; }
@@ -4172,7 +4174,11 @@ const TEMPO_FAST = .3;   // was .4: a losing Rapid spin with a drop took 2.5-4.3
 // PREMIUM and MIDNIGHT RUN play at the base game's pace (owner, 2026-11-17: "the 2nd and 3rd bonus keep those at a
 // normal pace"). The symbols' own Blender clips keep their speed, as always (rigPlay).
 const BONUS_PACE = 1.4;   // was 1.7 (owner, 2026-11-17: "the first bonus feels a tad bit to slow speed it up a little bit")
-const tempo = () => (state.skip || $("turbo").checked) ? TEMPO_FAST : state.bonus === "fillup" ? BONUS_PACE : 1;
+// The normal pace (owner, 2026-12-02: "make the normal gameplay 30% faster"): the base game and the two bonuses that
+// play at its pace run every hold, wait and CSS animation 1.3x faster. The symbols' own clips keep their speed, and a
+// step that waits for one waits for all of it (clipWait), so a win act or an exit is never cut short by the faster pace.
+const BASE_PACE = 1 / 1.3;
+const tempo = () => (state.skip || $("turbo").checked) ? TEMPO_FAST : state.bonus === "fillup" ? BONUS_PACE : BASE_PACE;
 // The Multi's whole show - the can spraying its value on, the blow-out and its neighbours' pops,
 // the value landing - plays this many times faster than it was first timed (owner, 2026-10-22:
 // "speed the pop up time for the multiplier up by 1.5x"). The CSS reads it as --multi-rate.
@@ -5416,6 +5422,9 @@ function clearFx() {
 // delay() collapses to nothing once the player skips, which is right for reels and tumbles
 // and wrong for wins: a skipped round still has to show which clusters paid. This one holds.
 const hold = ms => new Promise(r => setTimeout(r, ms * tempo())).then(() => Pause.gate());   // never collapses, only quickens
+// A symbol clip's own length, in real ms (clips never speed up): at the normal pace a step waits at least this long, so
+// the clip plays out in full. Rapid and Skip hurry on as before (they never waited for whole clips).
+const clipWait = ms => (ms > 0 && tempo() > TEMPO_FAST) ? new Promise(r => setTimeout(r, ms)) : null;
 
 const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Read from the stylesheet rather than hardcoded: the spin overlay positions itself in whole
@@ -5654,6 +5663,18 @@ const Cam = (() => {
       return plus(q, knock(t));
     }, ms);
   }
+  // an FS / XFS landing (owner, 2026-12-02: "add a slight zoom in with the cinematic camera to the FS / XFS symbols"):
+  // in on it - a touch more for the XFS - then home again by itself, so it never leaves the board zoomed; a cluster,
+  // a bonus trigger or rest() takes over from wherever it is
+  function scatter(el, extreme = false) {
+    if (!ready()) return;
+    const F = centreOf([el]);
+    if (!F) return;
+    const to = aim(F, 1 + amp(extreme ? .15 : .12), .18, 0);
+    const inn = 380 * sp(), all = inn + 1300 * sp();
+    const mine = play(spring(t => t < inn ? to : REST, all, t => t < inn ? 300 * sp() : 650 * sp()), all);
+    setTimeout(() => { if (gen === mine) reset(); }, all + 40);
+  }
   // home: back to rest, and the animations dropped once there (nothing left on the layers)
   function rest(ms = 650) {
     if (!path) return;
@@ -5673,7 +5694,7 @@ const Cam = (() => {
     return { left: x - w / 2, top: y - h / 2, width: w, height: h, right: x + w / 2, bottom: y + h / 2 };
   }
   addEventListener("resize", () => { reset(); geo = null; });   // a new layout: home at once, measured afresh
-  return { cluster, punch, quake, sweep, trigger, headline, rest, reset, restRect, pose };
+  return { cluster, punch, quake, sweep, trigger, scatter, headline, rest, reset, restRect, pose };
 })();
 
 // The reveal. Every column drops the way a column would: the tiles on the board fall out through
@@ -5787,6 +5808,7 @@ function dropReel(r, ev, wait, inExtra = 0, onCrewLeader = null, slow = 1) {
       if (bonusSym) {
         c.classList.add("scatland");
         if (window.BoardFX) BoardFX.scatter(r, y, crew ? "BS" : "DS");   // a CRT switching on in its cell
+        Cam.scatter(c, !crew);   // and the camera leans in on it (FS; a touch more for the XFS)
         sfxGap(crew ? "tokenLand" : "midnightLand", 140);   // the token's own chime (tuned: no pitch climb)
         later(800 * tt, () => c.classList.remove("scatland"));
         // only the Crew Leader counts towards the gold. The hold is set by two of those and
@@ -6958,6 +6980,33 @@ function burnCells(list) {
   if (ms) sfxGap("burnClear", 120);
   return ms;
 }
+// A paid cluster breaking apart on its kaboom (winInfo): each icon plays its exit clip (burn) along the cluster with a
+// small stagger and its break sound, and its cell is emptied just before the clip's last frame - the same path as a
+// tumble's break (tumbleBoard), which then skips these cells. A cell is marked (_burnT) at once, so nothing breaks it
+// twice; an icon whose exit sheet is not in yet is left for the tumble's own break. Returns when the last one is done.
+function breakCells(positions) {
+  const list = (positions || []).map(rc).filter(([r, y]) => shownSym[r] && shownSym[r][y] && shownSym[r][y].name !== "X" && !cellEls[r][y]._burnT);
+  const gap = Math.min(40, Math.floor(300 / Math.max(1, list.length))) * tempo();
+  const vol = Math.max(.5, 1 / Math.sqrt(Math.max(1, list.length / 5)));
+  let end = 0, i = 0;
+  for (const [r, y] of list) {
+    const cell = cellEls[r][y], rig = rigOf(cell), clip = CLIP_OF.burn || "burn";
+    const sheet = rig && SYMF.sheets.get(rig._name + "_" + clip), ms = winClipMs([cell], "burn");
+    if (!ms || !sheet || !sheet.ok || REDUCED_MOTION) continue;
+    const at0 = i * gap, rate = (.94 + Math.random() * .14) * .94 * (1 + Math.min(i, 8) * .007);
+    i++;
+    end = Math.max(end, at0 + ms);
+    clearTimeout(cell._burnT);
+    cell._burnT = setTimeout(() => { cell._burnT = 0; setCell(r, y, { name: "X" }); cell.classList.remove("burning"); }, at0 + ms * .96);
+    setTimeout(() => {
+      if (!cell._burnT) return;   // the cell was filled again meanwhile (setCell clears the mark)
+      cell.classList.add("burning");
+      rigPlay(cell, "burn");
+      setTimeout(() => { sfxGap("iceBreak", 30, rate, { pan: sndPan(r), vol }); multEls[r][y].classList.add("bare"); }, 200 * tempo());   // frame 6: it bursts
+    }, at0);
+  }
+  return end;
+}
 function flashCells(list, colour = "#B8FF1F") {
   for (const p of list) {
     const c = Array.isArray(p) ? cellEls[p[0]][p[1]] : at(p);
@@ -7447,7 +7496,8 @@ const handlers = {
     charReact("win");
     tagPop();
     if (window.GlitchFX && !state.skip) GlitchFX.burst($("board"), 150, .8);   // a cluster: a small tear
-    boardFlash("win", ev.wins.length);
+    // (owner, 2026-12-02: "when the kaboom covers everything green get rid of that part") no green frame glow and no
+    // green tile glows on a cluster any more (boardFlash / glowTiles); the kaboom itself is smaller (boardfx.js)
     $("board").classList.add("spotlight");
     for (const w of ev.wins) {
       const m = w.meta || {};
@@ -7455,13 +7505,19 @@ const handlers = {
       const size = w.kind ?? m.clusterSize ?? w.positions.length;
       clearFxWins();
       for (const p of w.positions) restyle(at(p));
-      for (const p of w.positions) { const cell = at(p); winFx(cell); cell.classList.add("winhit"); rigPlay(cell, "win"); }
+      // (owner, 2026-12-02: "just make the animations break apart the same time as the kaboom") the paid icons break
+      // away - their own exit clip - as the sound effect goes off, instead of a win act first and the break in the
+      // tumble (which skips a cell already broken, and drops its refill as before). DATA DUMP's chips stay put: there
+      // the icons still act. winhit keeps them lit under the spotlight while they go.
+      const breaks = state.bonus !== "fillup";
+      for (const p of w.positions) { const cell = at(p); cell.classList.add("winhit"); if (!breaks) { winFx(cell); rigPlay(cell, "win"); } }
+      const actMs = breaks ? 0 : winClipMs(w.positions.map(at));
       winFxSound(w.positions.length);
       Cam.cluster(w.positions.map(at), cents(w.win) / Math.max(1, bet()));
-      const drawMs = glowTiles(w.positions);
       const chipMs = placeWinChip(w.positions, cents(w.win), m.maxWin ? 1 : mult);
       const winX = cents(w.win) / Math.max(1, bet()), big = Math.min(1, Math.log10(1 + Math.max(0, winX)) / 2);   // 1x .15, 10x .52, 100x 1
       if (window.BoardFX) BoardFX.cluster(w.positions.map(rc), w.symbol, size, winX);   // AAAH! ZZAP! SHNK! ... (boardfx.js)
+      const breakMs = breaks ? breakCells(w.positions) : 0;   // ... and the cluster breaks apart with it
       sfx("line", sndStep(), { vol: .8 + .5 * big });
       if (SYM_WIN_SFX[w.symbol]) sfx(SYM_WIN_SFX[w.symbol], 1, { vol: .85 + .4 * Math.min(1, Math.max(0, size - 5) / 10) });
       if (winX >= 3) setTimeout(() => sfx("iceMult", sndStep(sndChain + 1), { vol: .55 + .6 * big }), 90 * tempo());   // a real win rings
@@ -7469,8 +7525,7 @@ const handlers = {
       if (m.maxWin) parts.push("<b>MAX</b>"); else if (mult > 1) parts.push(`<b>x${fmtMult(mult)}</b>`);
       parts.push(`<b>${fmt(cents(w.win))}</b>`);
       tick(parts.join(" · "));
-      const lit = w.positions.map(at);
-      await hold(Math.max(600, drawMs + 260, winClipMs(lit) + 80, chipMs + 120));
+      await Promise.all([hold(Math.max(600, chipMs + 120, actMs + 80)), clipWait(Math.max(actMs, breakMs) + 80)]);
     }
     await hold(180);
     clearFxWins();
@@ -7626,7 +7681,7 @@ const handlers = {
     if (solid.length) {
       await new Promise(r => setTimeout(r, gap * (solid.length - 1)));
       timers.forEach(clearTimeout);
-      await delay(Math.max(BURST_AT + BREAK_HOLD + 240, burnMs));   // the last one has shattered and gone
+      await Promise.all([delay(Math.max(BURST_AT + BREAK_HOLD + 240, burnMs)), clipWait(burnMs)]);   // the last one has shattered and gone
     }
     const numbers = order.some(([r, y]) => ((state.grid[r] || [])[y] || 1) >= 2 || state.max.has(r + "," + y));
     await hold(numbers ? 520 : 240);
@@ -7675,6 +7730,7 @@ const handlers = {
         setTimeout(() => {
           landFoley(l.sym, l.reel);
           if (window.BoardFX) { BoardFX.dust(l.reel, l.row); if (l.sym && (l.sym.name === "BS" || l.sym.name === "DS")) BoardFX.scatter(l.reel, l.row, l.sym.name); }
+          if (l.sym && (l.sym.name === "BS" || l.sym.name === "DS")) Cam.scatter(cellEls[l.reel][l.row], l.sym.name === "DS");
           if (l.sym && l.sym.name === "BS") sfxGap("tokenLand", 140);
           if (l.sym && l.sym.name === "DS") sfxGap("midnightLand", 140);
           if (l.sym && l.sym.name === "ZP") sfxGap("zippoFlick", 140);
@@ -10110,6 +10166,17 @@ function bonusIntro(spins, extreme, kind = extreme ? "midnight" : "premium", und
       wrap.classList.add("up");
       phase = 1;
       if (autoplaying()) holdTimer = setTimeout(go, Math.max(2200, 4500 * tempo()));   // quicker in Rapid, never too quick to read
+      // the how-it-works box: a short burst of bad signal every 2.6-4.2 s while the screen waits for the player - quiet
+      // (strength 1: no swish sound), lines and blocks only on a phone; first once the box has risen in (brise, ~2 s)
+      const how = wrap.querySelector(".bhow");
+      if (window.GlitchFX && how && !REDUCED_MOTION) {
+        const jolt = () => {
+          if (!wrap.isConnected || phase !== 1) return;
+          if (!document.hidden) GlitchFX.burst(how, 180 + Math.random() * 120, 1);
+          setTimeout(jolt, 2600 + Math.random() * 1600);
+        };
+        setTimeout(jolt, 2300);
+      }
       // The entrance (owner, 2026-10-27): the lettering slams in and catches like neon (the
       // stylesheet), throwing sparks as it lands; then the spins count up to what was won,
       // ticking, and the figure lands with a pop and a second burst; FREE SPINS flickers on.
