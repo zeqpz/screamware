@@ -130,10 +130,10 @@ Checks (headless Chrome as an iPhone 12, mock RGS on :8855):
 - the sister games' yardstick: zeqpz/falcos `tools/falcos/qa/mem_trace.js` (Power Outage, which passes on Engine's
   iPhone 12: ~300 MB board / ~310 panel / ~400 bonus peak)
 
-Measured 2026-12-05 (same fixed books, before -> after): `phone_mem.py` WebKit model peak 492 -> 128 MB (with sound
-593 -> 148), textures 80 -> 26, worst layer 306 -> 43, decoded sound 101 -> 21, features screen 254 -> 81; Chrome's
-OS private peak 1399 -> 982. The Falcos yardstick: board 298, Bonus panel 321 (335 while opening), bonus peak 390, no
-errors, no crash (Power Outage ~298 / 309 / 397).
+Measured 2026-12-05 (same fixed books, before -> after, on the page with the owner's 2026-12-02 pass): `phone_mem.py`
+WebKit model peak 492 -> 108 MB (with sound 593 -> 128), textures 80 -> 26, worst layer 306 -> 36, decoded sound
+101 -> 21; Chrome's OS private peak 1399 -> 913. The Falcos yardstick: board 302, Bonus panel 292, bonus peak 377, no
+errors, no crash (Power Outage ~298 / 309 / 397). Published on Engine as front v7.
 
 Not checked on a real iPhone; the streamed music and the mono effects have not been listened to.
 
