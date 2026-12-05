@@ -33,8 +33,10 @@
    - a desktop draws its particles on ONE canvas over the board (.bfxlayer), pooled, run only while something is in
      the air, and wiped in its own device pixels when the last thing has gone (index.html shardWipe's lesson);
    - a phone (window.MOBILE / html.mob) gets no canvas at all: the sound effect is one <img> moved by transform and
-     opacity, the badge glitch (at most four at once), the CRT flash, the static, the command window, the scanline
-     sweep, a smaller shake and a few confetti pieces. No filters, no blend modes, nothing left running. */
+     opacity (two at most), the badge glitch (at most four at once), the CRT flash, the command window and a few
+     confetti pieces. No filters, no blend modes, nothing left running, and nothing the size of the board or a reel
+     animates: no shake / settle, no scanline sweep, no reel static (Engine's iPhone 12, 2026-12-05 - each was a
+     composited layer at layout size x 9 under the scaled page). */
 (function () {
   "use strict";
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -142,7 +144,13 @@
   function spriteUrl(spr) {
     if (spr.url || spr.making) return;
     spr.making = true;
-    spr.c.toBlob(b => { if (b) spr.url = URL.createObjectURL(b); spr.making = false; }, "image/png");
+    // (a phone draws it only as that picture: its canvas - an IOSurface on iOS, ~0.7 MB a word - is let go once the
+    // picture is made; a word whose face had not loaded yet is not kept and is made again the next time)
+    spr.c.toBlob(b => {
+      if (b) spr.url = URL.createObjectURL(b);
+      spr.making = false;
+      if (LITE && spr.url && spr.c) { spr.c.width = 0; spr.c.height = 0; spr.c = null; }
+    }, "image/png");
   }
 
   // a halftone shock ring: Ben-Day dots on a band, biggest on its middle line
@@ -461,9 +469,11 @@
   const bfit = bd => { const f = bd.offsetWidth ? bd.getBoundingClientRect().width / bd.offsetWidth : 1; return f > .05 ? f : 1; };
   // a shake of the board window by how big the moment is (k 0-1): a few px for a small win, more for a big one, much
   // less on a phone. On `translate`, so it rides on the board's own pops (transform) and lean-in (scale).
+  // (phones: none - an animated #board is a layer the size of the board's LAYOUT x DPR^2 under the scaled page, ~48 MB on
+  // an iPhone 12, with a layer for everything over it: Engine's iPhone 12 crashed at a play, 2026-12-05)
   function shake(k) {
     const bd = el("board");
-    if (RM || !bd || !bd.animate) return;
+    if (RM || LITE || !bd || !bd.animate) return;
     const amp = (LITE ? .8 + 1.6 * k : 1.6 + 6.5 * k) / bfit(bd), n = 7, kf = [];
     for (let i = 0; i <= n; i++) {
       const f = i / n, d = i === 0 || i === n ? 0 : amp * Math.pow(1 - f, 1.3);
@@ -474,7 +484,7 @@
   }
   function settle() {
     const bd = el("board");
-    if (RM || !bd || !bd.animate) return;
+    if (RM || LITE || !bd || !bd.animate) return;   // (phones: the board never moves whole, as shake)
     count("settle");
     const a = (LITE ? 1.4 : 2.6) / bfit(bd);
     if (bd._bfxMove) bd._bfxMove.cancel();
@@ -484,7 +494,7 @@
   // a band of scanlines running down the board's window, its leading edge lit in the colour
   function sweep(col, ms = 420) {
     const bd = el("board");
-    if (RM || !bd) return;
+    if (RM || LITE || !bd) return;   // (phones: none - the band is a third of the board, ~11 MB as a layer on an iPhone 12)
     let box = bd.querySelector(".bfx-sweep");
     if (!box) { box = document.createElement("div"); box.className = "bfx-sweep"; box.setAttribute("aria-hidden", "true"); box.appendChild(document.createElement("i")); bd.appendChild(box); }
     const band = box.firstChild;
@@ -599,8 +609,10 @@
   }
 
   // TV static on a reel still to land (two scatters down): pre-made noise jumped about in steps - one small picture
+  // (phones: none - the noise is a picture 3 x 3 the reel's size moved for as long as the reel spins, a composited layer of
+  // ~36 MB per reel on an iPhone 12, and up to five run at once on a near miss)
   function staticOn(reel) {
-    if (RM || !reel || reel._bfxStatic) return;
+    if (RM || LITE || !reel || reel._bfxStatic) return;
     const fx = el("fxLayer");
     if (!fx) return;
     count("staticOn");

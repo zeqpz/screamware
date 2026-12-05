@@ -77,6 +77,11 @@
       #glitchfx { z-index: 59; }
       #glitchwipe { z-index: 57; }
       #glitchfx * , #glitchwipe * { pointer-events: none; }
+      /* (phones: a fixed element is a composited layer of its own - the whole screen at DPR^2, ~9 MB on an iPhone 12 -
+         held for good once made. There it is absolute (the page never scrolls: the same place) and not drawn while
+         nothing is in it. Engine's iPhone 12, 2026-12-05) */
+      html.mob #glitchfx, html.mob #glitchwipe { position: absolute; }
+      html.mob #glitchfx:empty, html.mob #glitchwipe:empty { display: none; }
       .gfx-bar, .gfx-blk { position: absolute; }
       .gfx-pop { position: absolute; width: var(--w); color: ${INK}; background: ${PAPER}; border: 3px solid ${INK}; box-shadow: 5px 5px 0 ${INK};
         font: 700 calc(var(--w) * .064)/1.22 "Courier New", Courier, ui-monospace, monospace; text-align: left; transform-origin: 50% 50%; }

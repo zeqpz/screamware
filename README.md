@@ -102,9 +102,40 @@ window frame, jackpot pop-up windows, cards, lettering) from `art/screamware/raw
 | `frontend/uplink.js` | the Upload Tower's beam (was `icebong.js`) |
 | `frontend/boardfx.js` | `BoardFX`: the comic + glitch effects on the round's beats - a sound effect per paid cluster (AAAH! ZZAP! SHNK! ...) with a halftone shock ring, ink splats and pixels, the window's shake and a scanline sweep; speed lines and paper dust on the falls; badge slice-glitches; a CRT flash per scatter and TV static on the reels still to land; KA-BLAM!; the DEL / ALL key's typed DOS command; sparks off the upload beam; the big win's sunburst, confetti and screen tear; the page tear into, out of and after a bonus. One particle canvas on a desktop, none on a phone. Hooks: `front_edits.py` (BOARD FX block); pictures: `tools/screamware/fx_sprites.py` -> `assets/fx/noise.webp`, `sun.webp`; checks: `qa_shots.py fx_*`, `qa_burst_wipe.py` |
 
-A phone (`window.MOBILE`, `html.mob`) gets the cheap versions only: no scene canvas, no filters or
-blend modes, nothing moving at rest. The deeper phone work the sister games got after their iPhone reviews (streamed
-music, mono effects, win clips on demand) is NOT in High Peaks and so not here yet.
+### The phone tier (Engine's iPhone 12, 2026-12-05)
+
+Engine: "We've tested the game on an iPhone 12, running iOS 18.6.2. The game crashes shortly after initiating a play
+or shortly after re-entering the game" - Safari killing the page for memory. SCREAMWARE was made from High Peaks
+before High Peaks got its phone tier (zeqpz/skiiresort 5670905, the same note on 2026-11-30), so the base game under
+the new visuals still ran its desktop self on a phone. `tools/screamware/front_phone.py` (applied last by
+`reskin_front.py`) carries High Peaks' phone tier over and adds what this page needed. A phone (`window.MOBILE`,
+`html.mob`; `?mobile=1|0` forces it) gets, desktop untouched:
+- no filters, backdrop blurs or blend modes; nothing the size of the screen, the board or a reel animates or is a
+  layer of its own (no 3D stage, camera moves, board pop / thud / lean-in / shake / settle, scanline sweep, reel
+  static; the glitch holder is not a fixed layer and is not drawn while empty); screens cut instead of cross-fading;
+  nothing animates at rest; no scene canvas, no board-FX canvas (the sound words are pictures, their canvases let go)
+- symbols: no idle clips, win and exit clips held at 60% (textures 80 -> 26 MB); no burst kits or smears cut ahead,
+  the burst canvas only while one tears
+- music streamed through one `<audio>` element, never decoded; the 222 effects mono at 32 kHz, decoded in turn
+  (decoded sound 101 -> 21 MB)
+- the pictures that wait for the game (win screens, Bonus panel, bonus scenes) cached, not held; the Bonus panel's
+  pictures from phone copies (`tools/screamware/phone_art.py` -> `assets/m/menu/`, 18.6 -> 6.8 MB decoded)
+
+Checks (headless Chrome as an iPhone 12, mock RGS on :8855):
+- `tools/screamware/qa/phone_mem.py OUT.json` - one session on fixed books (spins, big win, the Bonus panel, all
+  five bought modes, a jackpot round): what WebKit is certain to hold, step by step, and Chrome's own totals
+- `tools/screamware/qa/phone_play.py [--landscape]` - the same played BY TOUCH (a real finger's hit test), every mode
+  to its end, then a bonus reloaded in its middle (re-entry: the open round settled and told, the next spin plays)
+- `tools/screamware/qa/phone_art_sizes.py` - how big a phone draws the panel's pictures and the win titles
+- the sister games' yardstick: zeqpz/falcos `tools/falcos/qa/mem_trace.js` (Power Outage, which passes on Engine's
+  iPhone 12: ~300 MB board / ~310 panel / ~400 bonus peak)
+
+Measured 2026-12-05 (same fixed books, before -> after): `phone_mem.py` WebKit model peak 492 -> 128 MB (with sound
+593 -> 148), textures 80 -> 26, worst layer 306 -> 43, decoded sound 101 -> 21, features screen 254 -> 81; Chrome's
+OS private peak 1399 -> 982. The Falcos yardstick: board 298, Bonus panel 321 (335 while opening), bonus peak 390, no
+errors, no crash (Power Outage ~298 / 309 / 397).
+
+Not checked on a real iPhone; the streamed music and the mono effects have not been listened to.
 
 `tools/screamware/qa_shots.py OUT SCENARIO [WxH] [device]` photographs moments of the real game in headless Chrome
 (intro, scene, menu, rules, bigwin, beam, popups, scenes, spins N, buy MODE, replay1005).

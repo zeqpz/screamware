@@ -22,6 +22,7 @@ BASE = "2eb3e5e"
 
 sys.path.insert(0, HERE)
 import front_edits as E
+import front_phone as P
 
 
 def show(path):
@@ -140,6 +141,10 @@ def main():
         p.sub(old, new, *(n or [1]), hold=False)
     css = open(os.path.join(HERE, "front_pass.css"), encoding="utf-8").read().replace("\r\n", "\n")
     p.sub("</style>\n</head>", css.rstrip("\n") + "\n</style>\n</head>", hold=False)
+    # the phone tier last (front_phone.py: Engine's iPhone 12, 2026-12-05), its stylesheet block after everything
+    for old, new, *n in P.PHONE:
+        p.sub(old, new, *(n or [1]), hold=False)
+    p.sub("</style>\n</head>", P.PHONE_CSS.strip("\n") + "\n</style>\n</head>", hold=False)
     open(os.path.join(ROOT, "frontend", "index.html"), "w", encoding="utf-8", newline="\n").write(p.t)
     print(f"index.html: {p.n} edits, {len(p.t):,} chars")
 
