@@ -3,6 +3,7 @@ nothing of the desktop scene is running, the
 music streams, and the game takes a finger through spins, a big win, the Bonus panel and every bought mode.
 
     python tools/screamware/qa/phone_play.py [--base http://localhost:8855] [--shots DIR] [--landscape] [--modes chance,fillup,...]
+                                             [--spins N] [--layers]
 
 Headless Chrome as an iPhone 12 (390 x 664 window on a 390 x 844 screen at 3 px per px, touch, Safari's user agent,
 device=mobile). Every press is a real touch at the element's place on screen (CDP Input.dispatchTouchEvent), and before
@@ -20,6 +21,10 @@ Checks (exit code 1 if any fails):
   clips    every symbol's win and exit clip is held (smaller than the desktop's), no idle clip is; of the win / exit
            clips the game asked for, how many played and how many fell back
   errors   no page error, no console error, no failed request
+  --spins N   N more spins as they come (no forced book) after the big win
+  --layers    (2026-12-06, Engine: "still crashes after a few spins") a census EVERY FRAME, not every half second:
+              the layers WebKit makes for running transform / opacity / filter animations, each at its LAYOUT box x
+              3^2 x 4, and every live canvas (in the page or not), peak per phase with what made it
 """
 import json, os, sys, time
 
@@ -30,6 +35,8 @@ BASE = opt("--base", "http://localhost:8855")
 SHOTS = opt("--shots", "")
 LAND = "--landscape" in a
 REENTER = "--no-reenter" not in a
+SPINS = int(opt("--spins", 0))
+LAYERS = "--layers" in a
 MODES = [m for m in opt("--modes", "chance,fillup,premium,nitro,midnight").split(",") if m]
 os.environ.setdefault("SLOT_MOCK", BASE)
 os.environ.setdefault("SLOT_FRONTEND", os.path.join(ROOT, "frontend"))
@@ -68,6 +75,48 @@ addEventListener('DOMContentLoaded', () => { const t = setInterval(() => {
 """
 NEXT = ("(() => { const e = document.querySelector('.bonusintro.up, .totalwin .twcont'); if (e && getComputedStyle(e).opacity > .5) "
         "{ const t = document.querySelector('.bonusintro') || document.querySelector('.totalwin'); const r = t.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * .5]; } return null; })()")
+
+CENSUS = """
+window.__lc = { phase: 'load', peak: {}, top: {}, cvPeak: {}, cvTop: {} };
+(() => {
+  const cvs = [], mk = Document.prototype.createElement;
+  Document.prototype.createElement = function (t, o) { const e = mk.call(this, t, o); if (String(t).toLowerCase() === 'canvas') cvs.push(new WeakRef(e)); return e; };
+  const name = el => el.id ? '#' + el.id : el.tagName.toLowerCase() + '.' + String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className).split(' ').filter(Boolean).slice(0, 2).join('.');
+  const COMP = /transform|opacity|filter|translate|scale|rotate/, props = new WeakMap();
+  const tick = () => {
+    requestAnimationFrame(tick);
+    const L = window.__lc, ph = L.phase, seen = new Set(), rows = [];
+    let mb = 0;
+    for (const an of document.getAnimations()) {
+      if (an.playState !== 'running') continue;
+      const t = an.effect && an.effect.target;
+      if (!t || seen.has(t)) continue;
+      let pr = props.get(an);
+      if (pr === undefined) { try { pr = an.transitionProperty || an.effect.getKeyframes().map(k => Object.keys(k).join(',')).join(','); } catch (e) { pr = ''; } props.set(an, pr); }
+      if (!COMP.test(pr) || !t.getClientRects().length) continue;
+      seen.add(t);
+      const m = (t.offsetWidth || 0) * (t.offsetHeight || 0) * 36 / 1e6;
+      mb += m; rows.push([+m.toFixed(1), name(t) + (an.effect.pseudoElement || '') + ':' + (an.animationName || an.transitionProperty || 'waapi')]);
+    }
+    if (mb > (L.peak[ph] || 0)) { L.peak[ph] = +mb.toFixed(1); rows.sort((a, b) => b[0] - a[0]); L.top[ph] = rows.slice(0, 6); }
+    let cmb = 0; const crow = [];
+    for (let i = cvs.length - 1; i >= 0; i--) {
+      const c = cvs[i].deref();
+      if (!c) { cvs.splice(i, 1); continue; }
+      const m = c.width * c.height * 4 / 1e6;
+      if (m > .05) { cmb += m; crow.push([+m.toFixed(1), (c.id || c.className || (c.isConnected ? 'dom' : 'off')) + ' ' + c.width + 'x' + c.height]); }
+    }
+    if (cmb > (L.cvPeak[ph] || 0)) { L.cvPeak[ph] = +cmb.toFixed(1); crow.sort((a, b) => b[0] - a[0]); L.cvTop[ph] = crow.slice(0, 5); }
+  };
+  addEventListener('DOMContentLoaded', () => requestAnimationFrame(tick));
+})();
+"""
+
+
+def phase(n):
+    if LAYERS:
+        b.js(f"window.__lc && (window.__lc.phase = {json.dumps(n)}); 1")
+
 fails, notes = [], []
 
 
@@ -80,7 +129,7 @@ def check(name, ok, detail=""):
 W, H, SW, SH = (664, 390, 844, 390) if LAND else (390, 664, 390, 844)
 b = Browser(W, H, 3, ua=IPHONE_UA, mobile=True)
 b.ws.call("Emulation.setDeviceMetricsOverride", width=W, height=H, deviceScaleFactor=3, mobile=True, screenWidth=SW, screenHeight=SH)
-b.ws.call("Page.addScriptToEvaluateOnNewDocument", source=PRE + FORCE)
+b.ws.call("Page.addScriptToEvaluateOnNewDocument", source=PRE + FORCE + (CENSUS if LAYERS else ""))
 b.ws.call("Network.enable")
 nshot = [0]
 
@@ -184,11 +233,13 @@ try:
     check("the effects' file bytes are let go", s["rawLeft"] <= 2, str(s["rawLeft"]))
 
     # ---------------------------------------------------------------- a spin, a big win, and the bar after it
+    phase("spin")
     b.js("window.__force.push(['base', 61]); 1")
     tap("#spinBtn", "the spin button")
     check("a touch on the spin button starts a round", b.wait("state.playing", 5))
     time.sleep(2.5); shot("spin")
     check("the round plays to its end", press_through(120))
+    phase("bigwin")
     b.js("window.__force.push(['base', 204]); 1")
     tap("#spinBtn", "the spin button")
     check("a second spin starts (a 34.8x round: its win screen shows)", b.wait("state.playing", 5))
@@ -203,7 +254,21 @@ try:
     c0 = b.js("window.__clips")
     print("   base game so far - win clips: asked", c0["hit"][0], "played", c0["hit"][1], "| exit clips: asked", c0["burn"][0], "played", c0["burn"][1], "|", json.dumps(c0["why"]), c0["log"][:10])
 
+    # ---------------------------------------------------------------- spins as they come (--spins)
+    if SPINS:
+        phase("spins")
+        for i in range(SPINS):
+            b.wait("!state.playing", 30)
+            tap("#spinBtn", "the spin button", must=False)
+            if not b.wait("state.playing", 5):
+                check(f"spin {i + 1} of {SPINS} starts", False)
+                break
+            press_through(300)
+            time.sleep(.6)
+        print(f"   {SPINS} spins as they come: played")
+
     # ---------------------------------------------------------------- the Bonus panel
+    phase("menu")
     tap("#bonusBtn", "the Bonus button")
     opened = b.wait("!document.getElementById('bonusWrap').hidden", 5)
     check("the Bonus panel opens on a touch", opened)
@@ -223,6 +288,7 @@ try:
     cues = set()
     for mode in MODES:
         print(f" {mode}")
+        phase(mode)
         mb, ev = BOOKS[mode]
         if b.js("document.getElementById('bonusWrap').hidden"):
             tap("#bonusBtn", "the Bonus button"); b.wait("!document.getElementById('bonusWrap').hidden", 5); time.sleep(1.0)
@@ -277,6 +343,7 @@ try:
     # open on the server), the game entered again by touch - the round is settled and told, the next spin plays
     if REENTER:
         print(" re-entry")
+        phase("reenter")
         tap("#bonusBtn", "the Bonus button"); b.wait("!document.getElementById('bonusWrap').hidden", 5); time.sleep(1.0)
         b.js("window.__force.push(['premium', 52]); 1")
         sel = '#bonusWrap .bc[data-mode="premium"] .bcbtn'
@@ -292,8 +359,11 @@ try:
                 touch_at(p[0], p[1])
             time.sleep(.4)
         shot("reenter_before")
+        if LAYERS:
+            census_before = b.js("window.__lc")
         b.open(b.js("location.href"), .3)
         back = b.wait(f"({INTRO_GONE}) && {FEATURES_UP}", 150)
+        phase("reentered")
         check("re-entry: the page loads again, to its features screen", back)
         time.sleep(1.0)
         tap(".fhit", "CLICK TO PLAY")
@@ -307,6 +377,15 @@ try:
         check("re-entry: a spin by touch starts", b.wait("state.playing", 5))
         check("re-entry: it plays to its end (a 34.8x round, win screen)", press_through(200))
         tallies["errs"] += b.js("window.__errs") or []
+    if LAYERS:
+        lc = [b.js("window.__lc")]
+        if REENTER:
+            lc.insert(0, census_before)
+        print("   layer census, peak per phase (animating layers at layout x 3^2 x 4 | live canvases):")
+        for L in lc:
+            for ph in L["peak"].keys() | L["cvPeak"].keys():
+                print(f"     {ph:10s} layers {L['peak'].get(ph, 0):6.1f} MB {json.dumps(L['top'].get(ph, [])[:4])}")
+                print(f"     {'':10s} canvas {L['cvPeak'].get(ph, 0):6.1f} MB {json.dumps(L['cvTop'].get(ph, [])[:4])}")
     c, held = tallies["c"], tallies["held"]
     print("   win clips: asked", c["hit"][0], "played", c["hit"][1], "| exit clips: asked", c["burn"][0], "played", c["burn"][1], "| most win / exit atlases held at once", c["peakHeld"], "| now", held)
     print("   not played because:", json.dumps(c["why"]), "| first of them:", c["log"][:14])

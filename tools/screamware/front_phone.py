@@ -13,6 +13,8 @@ block, the scene plate, the late pictures). Desktop is untouched: every change i
 
     python tools/screamware/reskin_front.py          (then tools/screamware/qa/phone_mem.py, phone_play.py)
 """
+import json, os
+
 
 # ---------------------------------------------------------------- High Peaks 5670905, as it is
 PHONE = [
@@ -164,6 +166,71 @@ PHONE += [
      '  return [...new Set([...urls].map(u => /(bonus_wall|scene\\/plate_\\w+?)\\.webp$/.test(u) && !/_m\\.webp$/.test(u) ? plateUrl(u) : u))];\n'),
 ]
 
+# the board's frame as its pieces (tools/screamware/phone_frame.py -> assets/m/frame/), Engine's iPhone 12, 2026-12-06:
+# "the game still crashes after a few spins ... usually due to the device running out of memory". The frame is one
+# <img> the size of the board over the board's WebGL canvas, so WebKit gives it a layer of its own, backed at its
+# LAYOUT box x DPR^2 x 4 - under #app's transform: scale(~.35) that is the unscaled board, ~43 MB, for a picture whose
+# middle is clear. On a phone it is its four bands and the bits that hang into the opening, each an <img> of its own
+# box (~39% of the frame's area); #paintframe stays as the frame's box, drawing nothing (the notices read it).
+# Power Outage's review-3 fix (its four .fbar bars), for this frame and both of its shapes.
+_FR = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                                  "frontend", "assets", "m", "frame", "frame.json")))
+_FR_KEYS = {k[len("frame_"):]: list(v["pieces"]) for k, v in _FR.items()}
+PHONE += [
+    ('<img id="framelogo" src="assets/logo.webp" alt="SCREAMWARE" draggable="false"></div>\n',
+     '<img id="framelogo" src="assets/logo.webp" alt="SCREAMWARE" draggable="false"></div>\n'
+     '    <script>\n'
+     '    // (phones: the frame as its pieces, tools/screamware/phone_frame.py - one picture the size of the board over the\n'
+     '    // board\'s canvas was a ~43 MB layer on an iPhone; #paintframe stays as the frame\'s box, drawing nothing)\n'
+     '    if (window.MOBILE) (() => {\n'
+     '      const f = document.getElementById("paintframe"), pic = f && f.closest("picture");\n'
+     '      if (!pic) return;\n'
+     '      const d = document.createElement("div");\n'
+     '      d.id = "paintframe"; d.setAttribute("aria-hidden", "true");\n'
+     '      pic.replaceWith(d);\n'
+     '      // every browser on an iPhone or iPad is WebKit, which backs a layer at its own layout size (html.wkfit: the\n'
+     '      // pieces and the logo laid out at the size they show, scaled back up - the stylesheet\'s phone block)\n'
+     '      const ua = navigator.userAgent || "";\n'
+     '      document.documentElement.classList.toggle("wkfit", /iP(hone|od|ad)/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1));\n'
+     '      const P = ' + json.dumps(_FR_KEYS, separators=(",", ":")) + ';\n'
+     '      const mq = matchMedia("(orientation: landscape) and (min-aspect-ratio: 4/3)");   // (the <picture>\'s own switch)\n'
+     '      const put = () => {\n'
+     '        const set = mq.matches ? "wide" : "sq";\n'
+     '        for (const e of d.parentNode.querySelectorAll(":scope > .fpiece")) e.remove();\n'
+     '        for (const k of P[set]) {\n'
+     '          const i = document.createElement("img");\n'
+     '          i.className = "fpiece fp-" + set + "-" + k; i.alt = ""; i.draggable = false; i.setAttribute("aria-hidden", "true");\n'
+     '          i.src = "assets/m/frame/frame_" + set + "_" + k + ".webp";\n'
+     '          d.before(i);\n'
+     '        }\n'
+     '      };\n'
+     '      put();\n'
+     '      if (mq.addEventListener) mq.addEventListener("change", put); else if (mq.addListener) mq.addListener(put);\n'
+     '    })();\n'
+     '    </script>\n'),
+]
+
+
+def _frame_css():
+    out = ["  /* the board's frame as its pieces (front_phone.py, phone_frame.py): each where it lies on the frame, which fills\n"
+           "     the board's box; the frame's own box draws nothing.\n"
+           "     On an iPhone (html.wkfit) each piece, and the logo, is laid out at the size it shows (--pf: #app's scale) and\n"
+           "     scaled back up by a transform of its own: WebKit backs a layer at its own layout box x DPR^2, so over the\n"
+           "     board's canvas a piece laid out at the board's unscaled size cost ~1/fit^2 (~8x) the pixels it shows. Same\n"
+           "     place, same size. (Chrome draws a layer at the scale it shows already, and drew these a touch softer.) */",
+           "  html.mob .fpiece { position: absolute; z-index: 3; display: block; pointer-events: none; user-select: none; -webkit-user-select: none; }",
+           "  html.mob div#paintframe { visibility: hidden; }",
+           "  html.mob.wkfit { --pf: var(--fit, 1); }",
+           "  html.mob.wkfit .fpiece, html.mob.wkfit #framelogo { transform-origin: 0 0; transform: scale(calc(1 / var(--pf, 1))); }",
+           "  html.mob.wkfit #framelogo { width: calc(var(--sg-w) * 100% * var(--pf, 1)); height: calc(var(--sg-h) * 100% * var(--pf, 1)); }"]
+    for name, v in _FR.items():
+        set_ = name[len("frame_"):]
+        for k, (l, t, w, h) in v["pieces"].items():
+            out.append(f"  html.mob .fpiece.fp-{set_}-{k} {{ left: {l * 100:.4f}%; top: {t * 100:.4f}%; "
+                       f"width: calc({w * 100:.4f}% * var(--pf, 1)); height: calc({h * 100:.4f}% * var(--pf, 1)); }}")
+    return "\n".join(out) + "\n"
+
+
 # appended to the stylesheet after front_pass.css: High Peaks 5670905's block, less what this page has not got (the
 # sign patches), plus SCREAMWARE's own pieces (PHONE_CSS_OWN below)
 PHONE_CSS = r'''
@@ -225,4 +292,8 @@ PHONE_CSS = r'''
   /* (SCREAMWARE) a lit jackpot plaque's glow is a filter marked !important in the base page, and .jp.lit outranks the
      blanket rule above: on a phone it is the plain plaque, lit by its scale alone */
   html.mob #jpBar .jp.lit, html.mob .jp.lit { filter: none !important; }
+  /* (SCREAMWARE, 2026-12-06) DATA DUMP's summary over the board cuts in and out: its fade and swell were a layer the
+     size of the board (~22 MB on an iPhone) and its logo's slam another ~9 (fillSummary takes it off on a timer) */
+  html.mob .fillsum, html.mob .fillsum.out, html.mob .fillsum .fslogo { animation: none !important; }
 '''
+PHONE_CSS += _frame_css()

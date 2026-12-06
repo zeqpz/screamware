@@ -135,6 +135,26 @@ WebKit model peak 492 -> 108 MB (with sound 593 -> 128), textures 80 -> 26, wors
 101 -> 21; Chrome's OS private peak 1399 -> 913. The Falcos yardstick: board 302, Bonus panel 292, bonus peak 377, no
 errors, no crash (Power Outage ~298 / 309 / 397). Published on Engine as front v7.
 
+Engine on v7, 2026-12-06: "the game still crashes after a few spins ... usually due to the device running out of
+memory". What was left: the board's frame. It is one picture the size of the board lying over the board's WebGL
+canvas, so WebKit gives it a layer of its own - backed at its LAYOUT box x 3^2 x 4, which under #app's
+`transform: scale(~.35)` is the unscaled board: 42 MB upright, 53 MB on its side, held for the whole session, for a
+picture whose middle is clear. Power Outage, which passes Engine's iPhone 12, had cut its frame into four bars
+(its review 3). On a phone now (v8):
+- the frame is its four bands and the bits that hang into the opening (`tools/screamware/phone_frame.py` ->
+  `assets/m/frame/`, one set per frame shape, swapped on the same media query as the `<picture>`); `#paintframe`
+  stays as the frame's box, drawing nothing
+- on an iPhone (`html.wkfit`: every iOS browser is WebKit) each piece and the logo are laid out at the size they show
+  (`--pf`, #app's scale) and scaled back up by a transform of their own, so WebKit backs them at the pixels they show
+  (Chrome draws a layer at its shown scale already, and drew these a touch softer, so it keeps them as they are)
+- DATA DUMP's summary cuts in and out (its fade was a board-sized layer, ~22 MB, its logo's slam ~9)
+
+Frame + logo layers 42.4 + 5.2 -> 2.1 + 0.6 MB upright, 52.7 + 3.6 -> 1.3 + 0.2 on its side (`qa/phone_frame_ab.js`, which also
+shoots the board with the pieces and with the whole picture put back: the same frame, in Chrome and in WebKit).
+`iosprobe3.py --boot` (the shared WebKit model, which does not count the pieces): peak 97.5 -> 55.6 MB, board
+79.4 -> 36.9 (Power Outage 41.9 / 29.2). `phone_play.py --layers` adds a census EVERY FRAME of the layers running
+animations make and of every live canvas, per phase - the half-second samplers can miss a short one.
+
 Not checked on a real iPhone; the streamed music and the mono effects have not been listened to.
 
 `tools/screamware/qa_shots.py OUT SCENARIO [WxH] [device]` photographs moments of the real game in headless Chrome

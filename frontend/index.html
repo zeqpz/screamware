@@ -3903,6 +3903,39 @@ html:not(.mob) .cell.tdrop.spd::before { content: ""; position: absolute; left: 
   /* (SCREAMWARE) a lit jackpot plaque's glow is a filter marked !important in the base page, and .jp.lit outranks the
      blanket rule above: on a phone it is the plain plaque, lit by its scale alone */
   html.mob #jpBar .jp.lit, html.mob .jp.lit { filter: none !important; }
+  /* (SCREAMWARE, 2026-12-06) DATA DUMP's summary over the board cuts in and out: its fade and swell were a layer the
+     size of the board (~22 MB on an iPhone) and its logo's slam another ~9 (fillSummary takes it off on a timer) */
+  html.mob .fillsum, html.mob .fillsum.out, html.mob .fillsum .fslogo { animation: none !important; }
+  /* the board's frame as its pieces (front_phone.py, phone_frame.py): each where it lies on the frame, which fills
+     the board's box; the frame's own box draws nothing.
+     On an iPhone (html.wkfit) each piece, and the logo, is laid out at the size it shows (--pf: #app's scale) and
+     scaled back up by a transform of its own: WebKit backs a layer at its own layout box x DPR^2, so over the
+     board's canvas a piece laid out at the board's unscaled size cost ~1/fit^2 (~8x) the pixels it shows. Same
+     place, same size. (Chrome draws a layer at the scale it shows already, and drew these a touch softer.) */
+  html.mob .fpiece { position: absolute; z-index: 3; display: block; pointer-events: none; user-select: none; -webkit-user-select: none; }
+  html.mob div#paintframe { visibility: hidden; }
+  html.mob.wkfit { --pf: var(--fit, 1); }
+  html.mob.wkfit .fpiece, html.mob.wkfit #framelogo { transform-origin: 0 0; transform: scale(calc(1 / var(--pf, 1))); }
+  html.mob.wkfit #framelogo { width: calc(var(--sg-w) * 100% * var(--pf, 1)); height: calc(var(--sg-h) * 100% * var(--pf, 1)); }
+  html.mob .fpiece.fp-sq-top { left: 0.5000%; top: 7.5542%; width: calc(97.4375% * var(--pf, 1)); height: calc(13.2508% * var(--pf, 1)); }
+  html.mob .fpiece.fp-sq-bottom { left: 0.5625%; top: 86.5015%; width: calc(97.2500% * var(--pf, 1)); height: calc(13.4985% * var(--pf, 1)); }
+  html.mob .fpiece.fp-sq-left { left: 0.0625%; top: 20.8050%; width: calc(10.1875% * var(--pf, 1)); height: calc(65.6966% * var(--pf, 1)); }
+  html.mob .fpiece.fp-sq-right { left: 89.7500%; top: 20.8050%; width: calc(8.0625% * var(--pf, 1)); height: calc(65.6966% * var(--pf, 1)); }
+  html.mob .fpiece.fp-sq-in1 { left: 10.2500%; top: 20.8050%; width: calc(5.3750% * var(--pf, 1)); height: calc(16.3467% * var(--pf, 1)); }
+  html.mob .fpiece.fp-sq-in2 { left: 74.8125%; top: 20.8050%; width: calc(7.2500% * var(--pf, 1)); height: calc(5.4489% * var(--pf, 1)); }
+  html.mob .fpiece.fp-sq-in3 { left: 10.2500%; top: 50.7121%; width: calc(0.8125% * var(--pf, 1)); height: calc(6.5635% * var(--pf, 1)); }
+  html.mob .fpiece.fp-sq-in4 { left: 10.2500%; top: 69.3498%; width: calc(0.9375% * var(--pf, 1)); height: calc(4.8916% * var(--pf, 1)); }
+  html.mob .fpiece.fp-sq-in5 { left: 78.6250%; top: 85.0774%; width: calc(11.1250% * var(--pf, 1)); height: calc(1.4241% * var(--pf, 1)); }
+  html.mob .fpiece.fp-sq-in6 { left: 10.5625%; top: 86.3158%; width: calc(0.6250% * var(--pf, 1)); height: calc(0.1858% * var(--pf, 1)); }
+  html.mob .fpiece.fp-wide-top { left: 0.3500%; top: 4.2848%; width: calc(98.0500% * var(--pf, 1)); height: calc(13.7113% * var(--pf, 1)); }
+  html.mob .fpiece.fp-wide-bottom { left: 0.4500%; top: 86.0250%; width: calc(97.8500% * var(--pf, 1)); height: calc(13.9750% * var(--pf, 1)); }
+  html.mob .fpiece.fp-wide-left { left: 0.0500%; top: 17.9960%; width: calc(7.9000% * var(--pf, 1)); height: calc(68.0290% * var(--pf, 1)); }
+  html.mob .fpiece.fp-wide-right { left: 92.0500%; top: 17.9960%; width: calc(6.2500% * var(--pf, 1)); height: calc(68.0290% * var(--pf, 1)); }
+  html.mob .fpiece.fp-wide-in1 { left: 7.9500%; top: 17.9960%; width: calc(4.2500% * var(--pf, 1)); height: calc(16.9413% * var(--pf, 1)); }
+  html.mob .fpiece.fp-wide-in2 { left: 80.4000%; top: 17.9960%; width: calc(11.1000% * var(--pf, 1)); height: calc(5.6691% * var(--pf, 1)); }
+  html.mob .fpiece.fp-wide-in3 { left: 7.9500%; top: 48.9782%; width: calc(0.6500% * var(--pf, 1)); height: calc(6.7897% * var(--pf, 1)); }
+  html.mob .fpiece.fp-wide-in4 { left: 7.9500%; top: 68.2927%; width: calc(0.7500% * var(--pf, 1)); height: calc(5.0758% * var(--pf, 1)); }
+  html.mob .fpiece.fp-wide-in5 { left: 83.3500%; top: 84.5089%; width: calc(8.7000% * var(--pf, 1)); height: calc(1.5162% * var(--pf, 1)); }
 </style>
 </head>
 <body>
@@ -3921,6 +3954,35 @@ html:not(.mob) .cell.tdrop.spd::before { content: ""; position: absolute; left: 
       <div class="jp mini" data-lvl="mini" role="img" aria-label="Mini"><b class="jpv"></b></div>
     </div>
     <div class="board" id="board"><div class="boardplate" aria-hidden="true"></div><div class="glassfx" aria-hidden="true"></div><div class="frameglow" aria-hidden="true"></div><picture style="display: contents"><source media="(orientation: landscape) and (min-aspect-ratio: 4/3)" srcset="assets/frame_wide.webp"><img id="paintframe" src="assets/frame_sq.webp" alt="" draggable="false"></picture><img id="framelogo" src="assets/logo.webp" alt="SCREAMWARE" draggable="false"></div>
+    <script>
+    // (phones: the frame as its pieces, tools/screamware/phone_frame.py - one picture the size of the board over the
+    // board's canvas was a ~43 MB layer on an iPhone; #paintframe stays as the frame's box, drawing nothing)
+    if (window.MOBILE) (() => {
+      const f = document.getElementById("paintframe"), pic = f && f.closest("picture");
+      if (!pic) return;
+      const d = document.createElement("div");
+      d.id = "paintframe"; d.setAttribute("aria-hidden", "true");
+      pic.replaceWith(d);
+      // every browser on an iPhone or iPad is WebKit, which backs a layer at its own layout size (html.wkfit: the
+      // pieces and the logo laid out at the size they show, scaled back up - the stylesheet's phone block)
+      const ua = navigator.userAgent || "";
+      document.documentElement.classList.toggle("wkfit", /iP(hone|od|ad)/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1));
+      const P = {"sq":["top","bottom","left","right","in1","in2","in3","in4","in5","in6"],"wide":["top","bottom","left","right","in1","in2","in3","in4","in5"]};
+      const mq = matchMedia("(orientation: landscape) and (min-aspect-ratio: 4/3)");   // (the <picture>'s own switch)
+      const put = () => {
+        const set = mq.matches ? "wide" : "sq";
+        for (const e of d.parentNode.querySelectorAll(":scope > .fpiece")) e.remove();
+        for (const k of P[set]) {
+          const i = document.createElement("img");
+          i.className = "fpiece fp-" + set + "-" + k; i.alt = ""; i.draggable = false; i.setAttribute("aria-hidden", "true");
+          i.src = "assets/m/frame/frame_" + set + "_" + k + ".webp";
+          d.before(i);
+        }
+      };
+      put();
+      if (mq.addEventListener) mq.addEventListener("change", put); else if (mq.addListener) mq.addListener(put);
+    })();
+    </script>
     <div class="ticker" id="ticker"></div>
     <div class="banner" id="banner"><div class="big" id="bannerBig"></div><div class="sub2" id="bannerSub"></div><img id="bannerMural" class="muralimg" alt=""></div>
     <div class="tally" id="tally">0.00</div>
